@@ -2,31 +2,13 @@ import { SectionIntro } from "@/components/section-intro";
 import type { Metadata } from "next";
 import { ScrollToTop } from "@/components/scroll-to-top";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
-import { InternalLinkCard } from "@/components/internal-link-card";
+import { ArchiveBrowser } from "@/components/archive-browser";
 import { getTranslations, localizeHref } from "@/lib/i18n";
-import {
-  ScrollText,
-  Music,
-  MapPin,
-  Users,
-  BookMarked,
-  FlaskConical,
-} from "lucide-react";
-
 export const dynamic = "force-dynamic";
 
 interface Props {
   params: Promise<{ lang: string }>;
 }
-
-const ARCHIVE_ICONS = [
-  ScrollText,
-  MapPin,
-  Music,
-  BookMarked,
-  FlaskConical,
-  Users,
-] as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang } = await params;
@@ -76,21 +58,12 @@ export default async function LangArchivePage({ params }: Props) {
         className="container mx-auto px-4 py-8 md:py-12"
         direction="up"
       >
-        <div className="archive-directory">
-          {t.archive.items.map((item, index) => {
-            const Icon = ARCHIVE_ICONS[index] || Music;
-            return (
-              <InternalLinkCard
-                key={item.title}
-                href={ARCHIVE_ITEM_HREFS[index] || "/"}
-                title={item.title}
-                description={item.description}
-                icon={Icon}
-                label={t.archive.label}
-              />
-            );
-          })}
-        </div>
+        <ArchiveBrowser
+          items={t.archive.items}
+          hrefs={ARCHIVE_ITEM_HREFS}
+          label={t.archive.label}
+          lang={lang}
+        />
       </AnimateOnScroll>
 
       <ScrollToTop />

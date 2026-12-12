@@ -1,25 +1,22 @@
 "use client";
 
-import { useState, useCallback, useMemo, Suspense, useEffect } from "react";
+import { useState, useRef, useMemo, Suspense, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
 import { BauhausCover } from "@/components/bauhaus-cover";
-import { PsiDecor } from "@/components/psi-decor";
+import { usePreference } from "./use-preference";
+import { SearchField } from "./search-field";
 import { RUBRICS } from "@/lib/rubric";
 import type { NormalizedPost } from "@/lib/normalize";
-import { X, Search, List, LayoutGrid } from "lucide-react";
+import { X, List, LayoutGrid } from "lucide-react";
 import { getTranslations } from "@/lib/i18n";
 
-interface PostFeedProps {
-  posts: NormalizedPost[];
-  lang?: string;
-}
+type FeedPost = Pick<NormalizedPost, "id" | "cleanTitle" | "excerpt" | "date" | "rubric" | "coverTitle"> & {dateLabel: string};
 
-function getLocale(lang: string): string {
-  if (lang === "uz") return "uz-UZ";
-  if (lang === "en") return "en-US";
-  return "ru-RU";
+interface PostFeedProps {
+  posts: FeedPost[];
+  lang?: string;
 }
 
 function PostFeedInner({ posts, lang = "ru" }: PostFeedProps) {
@@ -28,182 +25,162 @@ function PostFeedInner({ posts, lang = "ru" }: PostFeedProps) {
   const pathname = usePathname();
   const t = getTranslations(lang);
   const activeRubric = searchParams.get("rubric") || "";
-  const searchQuery = searchParams.get("q") || "";
-  const [clickedId, setClickedId] = useState<string | null>(null);
-  const [compactView, setCompactView] = useState(false);
+  const tabs = useRef<HTMLDivElement>(null);
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("q") ?? "");
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [view, setView] = usePreference("compactView", "false");
+  const compactView = view === "true";
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const stored = localStorage.getItem("compactView") === "true";
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setCompactView(stored);
+    const restoreQuery = () => {
+      clearTimeout(timer.current);
+      setSearchQuery(new URLSearchParams(location.search).get("q") ?? "");
+    };
+    window.addEventListener("popstate", restoreQuery);
+    return () => {
+      clearTimeout(timer.current);
+      window.removeEventListener("popstate", restoreQuery);
+    };
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("compactView", String(compactView));
-  }, [compactView]);
+    const row = tabs.current;
+    const selected = row?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    if (!row || !selected) return;
+    const offset = selected.getBoundingClientRect().left - row.getBoundingClientRect().left;
+    if (offset < 0 || offset + selected.offsetWidth > row.clientWidth) {
+      row.scrollLeft += offset;
+    }
+  }, [activeRubric]);
 
+  const q = searchQuery.trim().toLowerCase();
   const filteredPosts = useMemo(
     () =>
       posts.filter((post) => {
         if (activeRubric && post.rubric !== activeRubric) return false;
-        if (searchQuery) {
-          const q = searchQuery.toLowerCase();
+        if (q) {
           const title = post.cleanTitle.toLowerCase();
           const excerpt = post.excerpt.toLowerCase();
           if (!title.includes(q) && !excerpt.includes(q)) return false;
         }
         return true;
       }),
-    [activeRubric, searchQuery, posts]
+    [activeRubric, q, posts]
   );
 
-  const handleClick = useCallback((id: string) => {
-    setClickedId(id);
-    setTimeout(() => setClickedId(null), 400);
-  }, []);
+  function queryString(value: string, rubric: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (value) params.set("q", value);
+    else params.delete("q");
+    if (rubric) params.set("rubric", rubric);
+    else params.delete("rubric");
+    return params.size ? `?${params}` : "";
+  }
 
-  const handleRubricClick = useCallback(
-    (rubric: string) => {
-      const params = new URLSearchParams(searchParams.toString());
-      if (!rubric || rubric === "Все") {
-        params.delete("rubric");
-      } else {
-        params.set("rubric", rubric);
-      }
-      const qs = params.toString();
-      router.push(qs ? `${pathname}?${qs}` : pathname);
-    },
-    [router, searchParams, pathname]
-  );
+  function handleSearchChange(value: string) {
+    setSearchQuery(value);
+    clearTimeout(timer.current);
+    const url = pathname + queryString(value, activeRubric);
+    timer.current = setTimeout(() => {
+      if (location.pathname === pathname) router.replace(url, { scroll: false });
+    }, 250);
+  }
 
-  const handleSearchChange = useCallback(
-    (value: string) => {
-      const params = new URLSearchParams(searchParams.toString());
-      if (value) {
-        params.set("q", value);
-      } else {
-        params.delete("q");
-      }
-      const qs = params.toString();
-      router.push(qs ? `${pathname}?${qs}` : pathname);
-    },
-    [router, searchParams, pathname]
-  );
+  function handleRubricClick(rubric: string) {
+    clearTimeout(timer.current);
+    router.push(pathname + queryString(searchQuery, rubric), { scroll: false });
+  }
 
-  const handleReset = useCallback(() => {
-    router.push(pathname);
-  }, [router, pathname]);
+  function handleReset() {
+    clearTimeout(timer.current);
+    setSearchQuery("");
+    router.replace(pathname + queryString("", ""), { scroll: false });
+    document.getElementById("publication-search")?.focus();
+  }
 
-  const rubricsWithoutAll = RUBRICS.filter((r) => r !== "Все");
+  const filters = new URLSearchParams();
+  if (searchQuery) filters.set("q", searchQuery);
+  if (activeRubric) filters.set("rubric", activeRubric);
+  const context = filters.size ? `?${filters}` : "";
+  const rubrics = useMemo(() => RUBRICS.map((name) => ({
+    rubric: name === "Все" ? "" : name,
+    count: name === "Все" ? posts.length : posts.filter(post => post.rubric === name).length,
+  })), [posts]);
 
   return (
     <>
       <div className="post-feed-heading flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-6">
-        <div className="flex items-center gap-3">
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-            {t.publications.title}
-          </h2>
-          {filteredPosts.length > 0 && (
-            <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary">
-              {filteredPosts.length}
-            </span>
-          )}
-        </div>
+        <h2 className="inline-flex items-center gap-2 text-base">
+          <span className="sr-only">{t.publications.title}</span>
+          <span
+            role="status"
+            aria-atomic="true"
+            className="text-sm text-muted-foreground"
+          >
+            {t.publications.rubrics[activeRubric] ||
+              activeRubric ||
+              t.publications.all}{" "}
+            · {filteredPosts.length}
+          </span>
+        </h2>
         <button
-          onClick={() => setCompactView((v) => !v)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors shadow-xs"
+          onClick={() => setView(String(!compactView))}
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors shadow-xs"
           aria-label={
             compactView ? t.publications.normalView : t.publications.compactView
           }
-          aria-pressed={compactView}
+          
         >
           {compactView ? (
             <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
           ) : (
             <List className="h-3.5 w-3.5" aria-hidden="true" />
           )}
-          <span>{compactView ? t.publications.normalView : t.publications.compactView}</span>
+          <span>
+            {compactView
+              ? t.publications.normalView
+              : t.publications.compactView}
+          </span>
         </button>
       </div>
 
       <div
         className="post-feed-tabs sticky top-[72px] z-20 bg-background/95 backdrop-blur-md -mx-4 px-4 py-3 border-b border-border/60 mb-6"
-        role="tablist"
+        role="group"
         aria-label={t.publications.rubric}
       >
         <div className="relative">
-          <div className="flex gap-2 overflow-x-auto scrollbar-none snap-x pb-0.5">
-            <button
-              onClick={() => handleRubricClick("")}
-              role="tab"
-              aria-selected={!activeRubric}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all duration-200 flex-shrink-0 whitespace-nowrap snap-start shadow-xs ${
-                !activeRubric
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted/70 text-muted-foreground hover:text-foreground hover:bg-muted border border-border/60"
-              }`}
-            >
-              {t.publications.all}
-              <span className="ml-1.5 text-[11px] opacity-75">
-                {posts.length}
-              </span>
-            </button>
-            {rubricsWithoutAll.map((rubric) => {
-              const count = posts.filter((p) => p.rubric === rubric).length;
-              const label = t.publications.rubrics[rubric] || rubric;
+          <div ref={tabs} className="flex gap-2 overflow-x-auto md:flex-wrap md:overflow-visible snap-x py-1 scrollbar-none">
+            {rubrics.map(({ rubric, count }) => {
+              const label = rubric ? t.publications.rubrics[rubric] || rubric : t.publications.all;
               return (
                 <button
                   key={rubric}
                   onClick={() => handleRubricClick(rubric)}
-                  role="tab"
-                  aria-selected={activeRubric === rubric}
-                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all duration-200 flex-shrink-0 whitespace-nowrap snap-start shadow-xs ${
-                    activeRubric === rubric
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted/70 text-muted-foreground hover:text-foreground hover:bg-muted border border-border/60"
-                  }`}
+                  aria-pressed={activeRubric === rubric}
+                  className="shrink-0 snap-start px-3 py-2 text-sm transition-colors"
                 >
                   {label}
-                  <span className="ml-1.5 text-[11px] opacity-75">
-                    {count}
-                  </span>
+                  <span className="ml-1.5 text-xs">{count}</span>
                 </button>
               );
             })}
           </div>
-          <div
-            className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-background to-transparent pointer-events-none"
-            aria-hidden="true"
-          />
         </div>
       </div>
 
-      <div className="relative mb-6">
-        <Search
-          className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none"
-          aria-hidden="true"
-        />
-        <input
-          type="text"
+      <div className="mb-6">
+        <SearchField
+          id="publication-search"
           value={searchQuery}
-          onChange={(e) => handleSearchChange(e.target.value)}
+          onChange={handleSearchChange}
+          label={t.publications.search}
           placeholder={t.publications.search}
-          className="w-full pl-10 pr-9 py-2.5 text-sm rounded-xl border border-border bg-card/80 text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all shadow-xs"
-          aria-label={t.publications.search}
+          clearLabel={t.publications.clear}
         />
-        {searchQuery && (
-          <button
-            onClick={() => handleSearchChange("")}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 rounded-md"
-            aria-label={t.publications.clear}
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        )}
       </div>
 
-      {activeRubric && (
+      {activeRubric && filteredPosts.length > 0 && (
         <div className="post-feed-active-filter flex flex-wrap items-center gap-2 mb-6">
           <span className="text-sm text-muted-foreground">
             {t.publications.section}{" "}
@@ -222,26 +199,38 @@ function PostFeedInner({ posts, lang = "ru" }: PostFeedProps) {
       )}
 
       {filteredPosts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
+        <div className="flex flex-col items-center justify-center py-8 text-center">
           <div
-            className="mb-4 h-16 w-16 rounded-full border-2 border-bauhaus-blue/20 flex items-center justify-center"
+            className="mb-3 h-12 w-12 rounded-full border-2 border-bauhaus-blue/20 flex items-center justify-center"
             aria-hidden="true"
           >
             <span
-              className="text-2xl font-bold text-bauhaus-blue/40"
+              className="text-2xl font-bold text-muted-foreground"
               aria-hidden="true"
             >
               Ψ
             </span>
           </div>
-          <p className="text-muted-foreground text-lg">
+          <p role="status" className="text-muted-foreground text-lg">
             {t.publications.noPosts}
           </p>
+          <button
+            onClick={handleReset}
+            className="mt-5 min-h-11 inline-flex items-center gap-2 rounded-lg bg-primary px-5 text-primary-foreground"
+          >
+            <X size={16} aria-hidden="true" /> {t.publications.reset}
+          </button>
         </div>
       ) : compactView ? (
         <div className="space-y-2">
           {filteredPosts.map((post) => (
-            <CompactPostCard key={post.id} post={post} t={t} lang={lang} />
+            <CompactPostCard
+              context={context}
+              key={post.id}
+              post={post}
+              t={t}
+              lang={lang}
+            />
           ))}
         </div>
       ) : (
@@ -251,8 +240,7 @@ function PostFeedInner({ posts, lang = "ru" }: PostFeedProps) {
               key={post.id}
               post={post}
               index={index}
-              clickedId={clickedId}
-              onCardClick={handleClick}
+              context={context}
               t={t}
               lang={lang}
             />
@@ -263,43 +251,20 @@ function PostFeedInner({ posts, lang = "ru" }: PostFeedProps) {
   );
 }
 
-interface PostCardProps {
-  post: NormalizedPost;
+interface PostCardProps extends CompactPostCardProps {
   index: number;
-  clickedId: string | null;
-  onCardClick: (id: string) => void;
-  t: ReturnType<typeof getTranslations>;
-  lang: string;
 }
 
-function PostCard({
-  post,
-  index,
-  clickedId,
-  onCardClick,
-  t,
-  lang,
-}: PostCardProps) {
-  const handleClick = useCallback(() => {
-    onCardClick(post.id);
-  }, [post.id, onCardClick]);
-
+function PostCard({ post, index, context, t, lang }: PostCardProps) {
   return (
-    <AnimateOnScroll
-      delay={Math.min(index * 30, 180)}
-      direction="up"
-    >
+    <AnimateOnScroll delay={Math.min(index * 30, 180)} direction="up">
       <Link
-        href={`/${lang}/posts/${post.id}`}
-        onClick={handleClick}
+        prefetch={context ? false : null}
+        href={`/${lang}/posts/${post.id}${context}`}
         className="block h-full no-underline"
         aria-label={`${t.post.ariaRead}: ${post.cleanTitle}`}
       >
-        <article
-          className={`group rounded-xl border border-border/80 bg-card overflow-hidden shadow-xs hover:shadow-md hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300 h-full flex flex-col cursor-pointer relative ${
-            clickedId === post.id ? "scale-[0.99] opacity-90" : ""
-          }`}
-        >
+        <article className="group rounded-xl border border-border/80 bg-card overflow-hidden shadow-xs hover:shadow-md hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300 h-full flex flex-col cursor-pointer relative active:scale-[0.99]">
           <div className="relative w-full aspect-video md:aspect-[16/10] bg-muted/40 overflow-hidden">
             <BauhausCover
               cleanTitle={post.cleanTitle}
@@ -310,9 +275,7 @@ function PostCard({
 
           <div className="p-4 sm:p-5 flex flex-col flex-1">
             {post.rubric && (
-              <span
-                className={`rubric-badge-${post.rubric} inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-md border mb-2.5 self-start`}
-              >
+              <span className="post-rubric inline-block px-2.5 py-0.5 text-xs font-semibold rounded-md border mb-2.5 self-start">
                 {t.publications.rubrics[post.rubric] || post.rubric}
               </span>
             )}
@@ -328,16 +291,8 @@ function PostCard({
             )}
 
             <div className="flex items-center justify-between pt-3 border-t border-border/60 mt-auto text-xs">
-              <time
-                className="text-muted-foreground"
-                dateTime={post.date}
-                suppressHydrationWarning
-              >
-                {new Date(post.date).toLocaleDateString(getLocale(lang), {
-                  year: "numeric",
-                  month: "short",
-                  day: "numeric",
-                })}
+              <time className="text-muted-foreground" dateTime={post.date}>
+                {post.dateLabel}
               </time>
 
               <span className="inline-flex items-center gap-1 font-semibold text-primary group-hover:underline">
@@ -352,23 +307,23 @@ function PostCard({
 }
 
 interface CompactPostCardProps {
-  post: NormalizedPost;
+  context: string;
+  post: FeedPost;
   t: ReturnType<typeof getTranslations>;
   lang: string;
 }
 
-function CompactPostCard({ post, t, lang }: CompactPostCardProps) {
+function CompactPostCard({ post, t, lang, context }: CompactPostCardProps) {
   return (
     <Link
-      href={`/${lang}/posts/${post.id}`}
+      prefetch={context ? false : null}
+        href={`/${lang}/posts/${post.id}${context}`}
       className="block no-underline"
       aria-label={`${t.post.ariaRead}: ${post.cleanTitle}`}
     >
       <div className="compact-post-card group rounded-xl border border-border/70 bg-card hover:border-primary/40 hover:bg-muted/30 transition-all duration-200 px-4 py-3 flex items-center gap-4 min-h-[56px] shadow-xs">
         {post.rubric && (
-          <span
-            className={`rubric-badge-${post.rubric} text-[10px] font-semibold rounded-md px-2 py-0.5 border shrink-0 hidden sm:inline-block`}
-          >
+          <span className="post-rubric text-xs font-semibold rounded-md px-2 py-0.5 border shrink-0 hidden sm:inline-block">
             {t.publications.rubrics[post.rubric] || post.rubric}
           </span>
         )}
@@ -378,13 +333,8 @@ function CompactPostCard({ post, t, lang }: CompactPostCardProps) {
         <time
           className="text-xs text-muted-foreground shrink-0 hidden sm:block"
           dateTime={post.date}
-          suppressHydrationWarning
         >
-          {new Date(post.date).toLocaleDateString(getLocale(lang), {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
-          })}
+          {post.dateLabel}
         </time>
         <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary shrink-0">
           {t.post.read} →

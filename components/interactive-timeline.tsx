@@ -44,20 +44,24 @@ export function InteractiveTimeline({ entries }: InteractiveTimelineProps) {
                     <button
                       type="button"
                       onClick={() => toggle(index)}
-                      className="relative flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-6 w-full text-left group"
+                      className="relative min-h-11 py-2 flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-6 w-full text-left group"
                       aria-expanded={isOpen}
                       aria-controls={`timeline-entry-${index}`}
                       aria-label={`${entry.title} — ${entry.year}`}
                     >
                       <div className="flex sm:flex-col items-center gap-3 sm:items-end sm:w-20 shrink-0">
                         <span
-                          className="inline-flex items-center justify-center sm:w-10 sm:h-10 w-8 h-8 rounded-full text-xs font-bold border-2 shrink-0 transition-all duration-300"
+                          className="inline-flex items-center justify-center min-w-14 min-h-11 px-2 rounded-lg text-xs font-bold border-2 shrink-0 transition-all duration-300"
                           style={{
                             borderColor: isOpen
                               ? "var(--primary)"
                               : "var(--border)",
-                            color: isOpen ? "var(--primary-foreground)" : TIMELINE_INK,
-                            backgroundColor: isOpen ? "var(--primary)" : "var(--card)",
+                            color: isOpen
+                              ? "var(--primary-foreground)"
+                              : TIMELINE_INK,
+                            backgroundColor: isOpen
+                              ? "var(--primary)"
+                              : "var(--card)",
                           }}
                         >
                           {entry.year}
@@ -66,7 +70,8 @@ export function InteractiveTimeline({ entries }: InteractiveTimelineProps) {
                           <div
                             className="sm:hidden h-px flex-1"
                             style={{
-                              backgroundColor: "color-mix(in srgb, var(--color-bauhaus-ochre) 16%, transparent)",
+                              backgroundColor:
+                                "color-mix(in srgb, var(--color-bauhaus-ochre) 16%, transparent)",
                             }}
                           />
                         )}
@@ -97,15 +102,7 @@ export function InteractiveTimeline({ entries }: InteractiveTimelineProps) {
                       </div>
                     </button>
 
-                    <div
-                      id={`timeline-entry-${index}`}
-                      className={`overflow-hidden transition-all duration-400 ease-in-out ${
-                        isOpen
-                          ? "max-h-[600px] opacity-100 mt-0"
-                          : "max-h-0 opacity-0 mt-0"
-                      }`}
-                      style={{ transitionDuration: "400ms" }}
-                    >
+                    <div id={`timeline-entry-${index}`} hidden={!isOpen}>
                       <div className="flex flex-col sm:flex-row gap-3 sm:gap-6 pb-6 sm:pb-8">
                         <div className="hidden sm:block sm:w-20 shrink-0" />
                         <div className="flex-1">
@@ -130,7 +127,8 @@ export function InteractiveTimeline({ entries }: InteractiveTimelineProps) {
                       <div
                         className="hidden sm:block ml-[60px] h-px"
                         style={{
-                          backgroundColor: "color-mix(in srgb, var(--color-bauhaus-ochre) 8%, transparent)",
+                          backgroundColor:
+                            "color-mix(in srgb, var(--color-bauhaus-ochre) 8%, transparent)",
                         }}
                       />
                     )}

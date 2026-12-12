@@ -251,7 +251,7 @@ export default async function LangHomePage({ params }: Props) {
                   </span>
                   <span>{String(index + 1).padStart(2, "0")}</span>
                 </div>
-                <h3>{post.cleanTitle}</h3>
+                <h3 lang="ru">{post.cleanTitle}</h3>
                 <div className="journal-card-bottom">
                   <time dateTime={post.date}>
                     {new Intl.DateTimeFormat(
@@ -268,7 +268,8 @@ export default async function LangHomePage({ params }: Props) {
                       }
                     ).format(new Date(post.date))}
                   </time>
-                  <ArrowUpRight size={24} aria-label={c.latestRead} />
+                  <span className="sr-only">{c.latestRead}</span>
+                  <ArrowUpRight size={24} aria-hidden="true" />
                 </div>
               </Link>
             ))}

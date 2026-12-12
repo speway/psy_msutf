@@ -106,7 +106,7 @@ export function Roadmap({ t, steps }: RoadmapProps) {
                   }}
                 />
               </div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {doneCount}/{stepList.length}
               </span>
             </div>
@@ -137,25 +137,18 @@ export function Roadmap({ t, steps }: RoadmapProps) {
                   <button
                     type="button"
                     onClick={() => toggleStep(stepKey)}
-                    className={`relative z-10 w-10 h-10 rounded-full border-2 flex items-center justify-center text-xs font-bold shrink-0 transition-all duration-300 ${
+                    className={`relative z-10 w-11 h-11 rounded-full border-2 flex items-center justify-center text-xs font-bold shrink-0 transition-all duration-300 ${
                       isCompleted
                         ? "border-accent bg-accent text-accent-foreground"
                         : "border-bauhaus-blue/30 bg-background text-bauhaus-blue hover:border-bauhaus-blue/60"
                     }`}
-                    aria-label={
-                      isCompleted
-                        ? `Отметить шаг "${item.title}" как невыполненный`
-                        : `Отметить шаг "${item.title}" как выполненный`
-                    }
+                    aria-pressed={isCompleted}
+                    aria-label={`${t.mark} · ${item.title}`}
                   >
                     {isCompleted ? <Check className="w-4 h-4" /> : stepKey}
                   </button>
 
-                  <div
-                    className={`flex-1 min-w-0 transition-opacity duration-300 ${
-                      isCompleted ? "opacity-50" : ""
-                    }`}
-                  >
+                  <div className="flex-1 min-w-0">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                       <div className="flex-1 min-w-0">
                         <h3
@@ -186,7 +179,7 @@ export function Roadmap({ t, steps }: RoadmapProps) {
                         <button
                           type="button"
                           onClick={() => toggleExpanded(stepKey)}
-                          className="sm:hidden inline-flex items-center justify-center w-9 h-9 border border-border/60 rounded text-muted-foreground hover:text-foreground transition-colors"
+                          className="sm:hidden inline-flex items-center justify-center w-11 h-11 shrink-0 border border-border/60 rounded text-muted-foreground hover:text-foreground transition-colors"
                           aria-label="Подробнее"
                         >
                           <ChevronDown
@@ -211,7 +204,7 @@ export function Roadmap({ t, steps }: RoadmapProps) {
                         <div>
                           <div className="flex items-center gap-1.5 mb-2">
                             <ListChecks className="w-3.5 h-3.5 text-bauhaus-blue/60" />
-                            <span className="text-[11px] font-semibold uppercase tracking-wide text-bauhaus-blue/70">
+                            <span className="text-xs font-semibold uppercase tracking-wide text-bauhaus-blue/70">
                               {t.actions}
                             </span>
                           </div>
@@ -231,7 +224,7 @@ export function Roadmap({ t, steps }: RoadmapProps) {
                         <div>
                           <div className="flex items-center gap-1.5 mb-2">
                             <ExternalLink className="w-3.5 h-3.5 text-bauhaus-ochre/70" />
-                            <span className="text-[11px] font-semibold uppercase tracking-wide text-bauhaus-ochre">
+                            <span className="text-xs font-semibold uppercase tracking-wide text-bauhaus-ochre">
                               {t.links}
                             </span>
                           </div>
@@ -257,7 +250,7 @@ export function Roadmap({ t, steps }: RoadmapProps) {
                         <div>
                           <div className="flex items-center gap-1.5 mb-2">
                             <Target className="w-3.5 h-3.5 text-bauhaus-blue/60" />
-                            <span className="text-[11px] font-semibold uppercase tracking-wide text-bauhaus-blue/70">
+                            <span className="text-xs font-semibold uppercase tracking-wide text-bauhaus-blue/70">
                               {t.result}
                             </span>
                           </div>
@@ -300,7 +293,7 @@ export function Roadmap({ t, steps }: RoadmapProps) {
                 /* ignore */
               }
             }}
-            className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+            className="min-h-11 text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
           >
             {t.reset}
           </button>

@@ -1,109 +1,80 @@
 "use client";
 
-import { Sun, Moon, Contrast, ChevronDown, Check } from "lucide-react";
-import { useCallback, useRef, useSyncExternalStore } from "react";
+import { Sun, Moon, Contrast, Check } from "lucide-react";
+import { useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
+import { useLangFromPath } from "@/lib/i18n";
+import { HeaderOptions } from "./header-options";
 
-const THEMES = [
-  { id: "academic", label: "Светлая", icon: Sun },
-  { id: "bauhaus", label: "Ночная", icon: Moon },
-  { id: "high-contrast", label: "Высокий контраст", icon: Contrast },
-] as const;
+const themes = [
+  { id: "academic", ru: "Светлая", en: "Light", uz: "Yorug‘", icon: Sun },
+  { id: "bauhaus", ru: "Ночная", en: "Dark", uz: "Tungi", icon: Moon },
+  {
+    id: "high-contrast",
+    ru: "Высокий контраст",
+    en: "High contrast",
+    uz: "Yuqori kontrast",
+    icon: Contrast,
+  },
+];
 
-type Theme = (typeof THEMES)[number]["id"];
-
-function applyTheme(theme: Theme) {
-  document.documentElement.setAttribute("data-theme", theme);
+function subscribe(update: () => void) {
+  const observer = new MutationObserver(update);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+  function sync(event: StorageEvent) {
+    if (event.key === "theme") {
+      document.documentElement.dataset.theme =
+        themes.find((t) => t.id === event.newValue)?.id ?? "academic";
+    }
+  }
+  window.addEventListener("storage", sync);
+  return () => {
+    observer.disconnect();
+    window.removeEventListener("storage", sync);
+  };
 }
 
-interface ThemeSwitcherProps {
-  open?: boolean;
-  onToggle?: () => void;
-  onClose?: () => void;
-}
-
-function getThemeSnapshot(): Theme {
-  try {
-    const stored = localStorage.getItem("theme") as Theme | null;
-    if (stored && THEMES.some((t) => t.id === stored)) return stored;
-  } catch {}
-  return "academic";
-}
-
-function subscribeToTheme(callback: () => void): () => void {
-  window.addEventListener("storage", callback);
-  return () => window.removeEventListener("storage", callback);
-}
-
-export function ThemeSwitcher({ open, onToggle, onClose }: ThemeSwitcherProps) {
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+export function ThemeSwitcher({ compact }: { compact?: boolean }) {
+  const lang = useLangFromPath(usePathname());
+  const label = { ru: "Тема", en: "Theme", uz: "Mavzu" }[lang];
   const current = useSyncExternalStore(
-    subscribeToTheme,
-    getThemeSnapshot,
-    () => "academic" as Theme
+    subscribe,
+    () => document.documentElement.dataset.theme,
+    () => "academic"
   );
-
-  const switchTheme = useCallback(
-    (theme: Theme) => {
-      localStorage.setItem("theme", theme);
-      applyTheme(theme);
-      window.dispatchEvent(new Event("storage"));
-      onClose?.();
-    },
-    [onClose]
-  );
-
-  const currentTheme = THEMES.find((t) => t.id === current) ?? THEMES[0];
-  const CurrentIcon = currentTheme.icon;
-
+  const selected = themes.find((t) => t.id === current) ?? themes[0];
   return (
-    <div className="relative">
-      <button
-        ref={buttonRef}
-        onClick={onToggle}
-        className="dropdown-trigger"
-        aria-label="Переключить тему"
-        aria-expanded={open}
-        aria-haspopup="listbox"
-      >
-        <CurrentIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-        <span className="flex-1 text-left">Тема</span>
-        <ChevronDown
-          className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
-            open ? "rotate-180" : ""
-          }`}
-          aria-hidden="true"
-        />
-      </button>
-
-      {open && (
-        <div
-          ref={dropdownRef}
-          role="listbox"
-          aria-label="Выбор темы"
-          className="dropdown-panel absolute right-0 top-full mt-1 z-50 w-52"
+    <HeaderOptions
+      compact={compact}
+      label={`${label} · ${selected[lang]}`}
+      trigger={
+        <>
+          <selected.icon size={16} aria-hidden="true" />
+          <span>{label}</span>
+        </>
+      }
+    >
+      {themes.map(({ icon: Icon, ...theme }) => (
+        <button
+          key={theme.id}
+          type="button"
+          aria-pressed={theme.id === current}
+          className="dropdown-item"
+          onClick={() => {
+            document.documentElement.dataset.theme = theme.id;
+            try {
+              localStorage.setItem("theme", theme.id);
+            } catch {}
+          }}
         >
-          {THEMES.map((theme) => {
-            const Icon = theme.icon;
-            const isActive = theme.id === current;
-            return (
-              <button
-                key={theme.id}
-                role="option"
-                aria-selected={isActive}
-                onClick={() => switchTheme(theme.id)}
-                className={`dropdown-item ${isActive ? "active" : ""}`}
-              >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="flex-1">{theme.label}</span>
-                {isActive && (
-                  <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
+          <Icon size={16} aria-hidden="true" />
+          <span className="flex-1">{theme[lang]}</span>
+          {theme.id === current && <Check size={16} aria-hidden="true" />}
+        </button>
+      ))}
+    </HeaderOptions>
   );
 }

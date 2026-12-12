@@ -5,7 +5,7 @@ import { ArrowLeft, ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import { normalizePost, normalizePosts } from "@/lib/normalize";
 import type { NormalizedPost } from "@/lib/normalize";
-import { AnimateOnScroll } from "@/components/animate-on-scroll";
+import { ReadingTools } from "@/components/reading-tools";
 import { BauhausCover } from "@/components/bauhaus-cover";
 import { BauhausDecor } from "@/components/bauhaus-decor";
 import { getPostRubric } from "@/lib/rubric";
@@ -13,6 +13,7 @@ import { getTranslations, localizeHref } from "@/lib/i18n";
 
 interface Props {
   params: Promise<{ id: string; lang: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export async function generateStaticParams() {
@@ -32,7 +33,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const rubric = getPostRubric(post);
   const t = getTranslations(lang);
   const description =
-    post.excerpt || `${t.post.fromSection} "${rubric}" — ${t.appName}`;
+    post.excerpt ||
+    `${t.post.fromSection} "${t.publications.rubrics[rubric] || rubric}" — ${t.appName}`;
 
   return {
     title: post.title,
@@ -52,13 +54,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function LangPostPage({ params }: Props) {
+export default async function LangPostPage({ params, searchParams }: Props) {
   const { id, lang } = await params;
 
   const post = getSitePostById(id);
 
   if (!post) notFound();
 
+  const filters = new URLSearchParams();
+  const query = await searchParams;
+  for (const key of ["q", "rubric"]) {
+    const value = query[key];
+    if (typeof value === "string" && value) filters.set(key, value);
+  }
+  const context = filters.size ? `?${filters}` : "";
   const normalized = normalizePost(post);
   if (!normalized) notFound();
 
@@ -80,30 +89,27 @@ export default async function LangPostPage({ params }: Props) {
     <div className="relative animate-in fade-in duration-300">
       <BauhausDecor />
 
-      <article className="container mx-auto px-4 py-8 md:py-12 max-w-[760px]">
+      <article className="reading-article mx-auto px-5 py-8 md:py-12">
         <Link
-          href={lh("/")}
-          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors mb-6 group min-h-[38px]"
+          href={lh("/publications") + context}
+          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors mb-6 group min-h-11"
           aria-label={t.post.backLabel}
         >
           <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-          {t.post.back}
+          {t.post.backLabel}
         </Link>
 
         <div className="flex flex-wrap items-center gap-3 mb-4">
           {rubric && (
             <span className="inline-block text-xs font-semibold rounded-md px-2.5 py-0.5 bg-primary/10 text-primary border border-primary/20">
-              {rubric}
+              {t.publications.rubrics[rubric] || rubric}
             </span>
           )}
-          <time
-            className="text-xs text-muted-foreground"
-            dateTime={date}
-            suppressHydrationWarning
-          >
+          <time className="text-xs text-muted-foreground" dateTime={date}>
             {new Date(date).toLocaleDateString(
               lang === "uz" ? "uz-UZ" : lang === "en" ? "en-US" : "ru-RU",
               {
+                timeZone: "UTC",
                 year: "numeric",
                 month: "long",
                 day: "numeric",
@@ -116,51 +122,44 @@ export default async function LangPostPage({ params }: Props) {
           {cleanTitle}
         </h1>
 
-        <div className="relative w-full mb-8 aspect-[16/9] rounded-xl overflow-hidden border border-border/80 bg-muted/30 shadow-xs">
-          <BauhausCover
-            cleanTitle={cleanTitle}
-            rubric={rubric}
-            coverTitle={coverTitle}
-          />
-        </div>
+        <ReadingTools lang={lang}>
+          <div className="reading-cover relative w-full mb-8 aspect-[16/9] rounded-xl overflow-hidden border border-border/80 bg-muted/30 shadow-xs">
+            <BauhausCover
+              cleanTitle={cleanTitle}
+              rubric={rubric}
+              coverTitle={coverTitle}
+            />
+          </div>
 
-        <div className="relative text-base sm:text-[1.0625rem] leading-[1.75] text-foreground/90 space-y-5 font-normal">
-          {contentClean.split("\n\n").map((block, i) => {
-            const lines = block.split("\n").filter((l) => l.trim());
-            if (lines.length === 0) return null;
+          <div className="post-content space-y-5" lang="ru">
+            {contentClean.split("\n\n").map((block, i) => {
+              const lines = block.split("\n").filter((l) => l.trim());
+              if (lines.length === 0) return null;
 
-            const isList = lines.some(
-              (l) =>
-                l.trim().startsWith("- ") ||
-                l.trim().startsWith("•") ||
-                l.trim().match(/^\d+\.\s/)
-            );
-            if (isList) {
-              return (
-                <ul key={i} className="space-y-1.5 pl-6 list-disc">
-                  {lines.map((line, j) => {
-                    const text = line
-                      .trim()
-                      .replace(/^- /, "")
-                      .replace(/^\d+\.\s/, "");
-                    return (
-                      <li key={j} className="text-base sm:text-[1.0625rem] leading-[1.75]">
-                        {text}
-                      </li>
-                    );
-                  })}
-                </ul>
+              const isList = lines.some(
+                (l) =>
+                  l.trim().startsWith("- ") ||
+                  l.trim().startsWith("•") ||
+                  l.trim().match(/^\d+\.\s/)
               );
-            }
+              if (isList) {
+                return (
+                  <ul key={i} className="space-y-1.5 pl-6 list-disc">
+                    {lines.map((line, j) => {
+                      const text = line
+                        .trim()
+                        .replace(/^- /, "")
+                        .replace(/^\d+\.\s/, "");
+                      return <li key={j}>{text}</li>;
+                    })}
+                  </ul>
+                );
+              }
 
-            return (
-              <p key={i} className="text-base sm:text-[1.0625rem] leading-[1.75]">
-                {lines.join(" ")}
-              </p>
-            );
-          })}
-        </div>
-
+              return <p key={i}>{lines.join(" ")}</p>;
+            })}
+          </div>
+        </ReadingTools>
         {telegramLink && (
           <div className="mt-10 pt-6 border-t border-border/60">
             <a
@@ -177,12 +176,12 @@ export default async function LangPostPage({ params }: Props) {
       </article>
 
       {relatedPosts.length > 0 && (
-        <div className="container mx-auto px-4 pb-14 max-w-[760px]">
+        <div className="related-posts mx-auto px-5 pb-14 max-w-[960px]">
           <div className="flex items-center gap-3 mb-6 mt-12 border-t border-border/60 pt-8">
             <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
               {t.post.otherPosts}
               <span className="ml-2 text-sm font-normal text-muted-foreground">
-                ({rubric})
+                ({t.publications.rubrics[rubric] || rubric})
               </span>
             </h2>
           </div>
@@ -191,7 +190,7 @@ export default async function LangPostPage({ params }: Props) {
             {relatedPosts.map((post) => (
               <Link
                 key={post.id}
-                href={lh("/posts/" + post.id)}
+                href={lh("/posts/" + post.id) + context}
                 className="block h-full no-underline"
                 aria-label={`${t.post.ariaRead}: ${post.cleanTitle}`}
               >
@@ -215,11 +214,20 @@ export default async function LangPostPage({ params }: Props) {
                       </p>
                     )}
 
-                    <div className="flex items-center justify-between pt-2 border-t border-border/50 mt-auto text-[11px] text-muted-foreground">
+                    <div className="flex items-center justify-between pt-2 border-t border-border/50 mt-auto text-xs text-muted-foreground">
                       <time dateTime={post.date}>
                         {new Date(post.date).toLocaleDateString(
-                          lang === "uz" ? "uz-UZ" : lang === "en" ? "en-US" : "ru-RU",
-                          { month: "short", day: "numeric", year: "numeric" }
+                          lang === "uz"
+                            ? "uz-UZ"
+                            : lang === "en"
+                              ? "en-US"
+                              : "ru-RU",
+                          {
+                            month: "short",
+                            day: "numeric",
+                            timeZone: "UTC",
+                            year: "numeric",
+                          }
                         )}
                       </time>
                       <span className="font-semibold text-primary">

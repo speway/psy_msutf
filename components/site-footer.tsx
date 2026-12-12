@@ -40,7 +40,7 @@ export function SiteFooter({ lang }: SiteFooterProps) {
         <div className="footer-grid">
           <div>
             <h3>{t.footer.linksLabel}</h3>
-            <nav>
+            <nav aria-label={t.footer.linksLabel}>
               <ul>
                 {t.footer.links.slice(0, mid).map((link) =>
                   link.external ? (
@@ -66,7 +66,7 @@ export function SiteFooter({ lang }: SiteFooterProps) {
 
           <div>
             <h3>{t.footer.materialsLabel}</h3>
-            <nav>
+            <nav aria-label={t.footer.materialsLabel}>
               <ul>
                 {t.footer.links.slice(mid).map((link) =>
                   link.external ? (
@@ -92,7 +92,7 @@ export function SiteFooter({ lang }: SiteFooterProps) {
 
           <div>
             <h3>{labsLabel}</h3>
-            <nav>
+            <nav aria-label={labsLabel}>
               <ul>
                 <li>
                   <a

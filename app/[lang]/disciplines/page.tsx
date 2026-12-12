@@ -67,7 +67,15 @@ export default async function LangDisciplinesPage({ params }: Props) {
       >
         <DisciplinesExplorer
           t={t.disciplinesUI}
-          disciplineNotice={t.siteNotice.disciplines}
+          clearLabel={t.publications.clear}
+          allCourses={
+            lang === "en"
+              ? "Search all years of this programme"
+              : lang === "uz"
+                ? "Barcha kurslar bo‘yicha qidirish"
+                : "По всему уровню (все курсы)"
+          }
+          disciplineNotice={lang === "ru" ? undefined : t.siteNotice.disciplines}
         />
       </AnimateOnScroll>
 

@@ -1,26 +1,29 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { useLangFromPath } from "@/lib/i18n";
 import { ArrowUp } from "lucide-react";
 
 export function ScrollToTop() {
+  const lang = useLangFromPath(usePathname());
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setVisible(window.scrollY > 400);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  if (!visible) return null;
   return (
     <button
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className={`fixed bottom-6 right-6 z-50 flex h-12 w-12 items-center justify-center border-2 border-bauhaus-blue bg-background text-bauhaus-blue hover:bg-primary hover:text-primary-foreground transition-all duration-300 ${
-        visible
-          ? "opacity-100 translate-y-0"
-          : "opacity-0 translate-y-4 pointer-events-none"
-      }`}
-      aria-label="Наверх"
+      onClick={() => window.scrollTo({ top: 0 })}
+      className="fixed bottom-6 right-6 z-30 flex size-12 items-center justify-center border-2 border-primary bg-background text-primary hover:bg-primary hover:text-primary-foreground"
+      aria-label={
+        lang === "en" ? "Back to top" : lang === "uz" ? "Yuqoriga" : "Наверх"
+      }
     >
       <ArrowUp className="h-5 w-5" aria-hidden="true" />
     </button>

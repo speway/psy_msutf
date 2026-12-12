@@ -1,8 +1,24 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import Link from "next/link";
-import { ArrowRight, ArrowUpDown } from "lucide-react";
+import { InternalLinkCard } from "./internal-link-card";
+import {
+  ScrollText,
+  Music,
+  MapPin,
+  Users,
+  BookMarked,
+  FlaskConical,
+} from "lucide-react";
+
+const ARCHIVE_ICONS = [
+  ScrollText,
+  MapPin,
+  Music,
+  BookMarked,
+  FlaskConical,
+  Users,
+] as const;
 
 interface ArchiveItem {
   title: string;
@@ -12,14 +28,14 @@ interface ArchiveItem {
 interface ArchiveBrowserProps {
   items: ArchiveItem[];
   hrefs: string[];
-  icons: React.ComponentType<{ className?: string }>[];
+  lang: string;
   label: string;
 }
 
 export function ArchiveBrowser({
   items,
   hrefs,
-  icons,
+  lang,
   label,
 }: ArchiveBrowserProps) {
   const [sortOrder, setSortOrder] = useState<"default" | "az" | "za">(
@@ -28,66 +44,52 @@ export function ArchiveBrowser({
 
   const sortedItems = useMemo(() => {
     const indexed = items.map((item, i) => ({ item, index: i }));
-    if (sortOrder === "az") {
-      return indexed.sort((a, b) => a.item.title.localeCompare(b.item.title));
-    }
-    if (sortOrder === "za") {
-      return indexed.sort((a, b) => b.item.title.localeCompare(a.item.title));
-    }
-    return indexed;
-  }, [items, sortOrder]);
+    if (sortOrder === "default") return indexed;
+    const collator = new Intl.Collator(lang);
+    return indexed.sort(
+      (a, b) =>
+        collator.compare(a.item.title, b.item.title) *
+        (sortOrder === "az" ? 1 : -1)
+    );
+  }, [items, sortOrder, lang]);
 
+  const [sort, initial] =
+    lang === "en"
+      ? ["Sort by", "Default order"]
+      : lang === "uz"
+        ? ["Saralash", "Asl tartib"]
+        : ["Сортировка", "По умолчанию"];
   return (
     <div>
       <div className="flex items-center justify-end mb-6">
-        <div className="relative">
-          <ArrowUpDown className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+        <label className="flex flex-wrap items-center gap-3 text-sm">
+          {sort}
           <select
             value={sortOrder}
             onChange={(e) =>
               setSortOrder(e.target.value as "default" | "az" | "za")
             }
             className="bauhaus-native-select"
-            aria-label="Сортировка"
+            aria-label={sort}
           >
-            <option value="default">По умолчанию</option>
-            <option value="az">А—Я</option>
-            <option value="za">Я—А</option>
+            <option value="default">{initial}</option>
+            <option value="az">{lang === "ru" ? "А—Я" : "A–Z"}</option>
+            <option value="za">{lang === "ru" ? "Я—А" : "Z–A"}</option>
           </select>
-        </div>
+        </label>
       </div>
 
-      <div className="space-y-6">
-        {sortedItems.map(({ item, index }) => {
-          const Icon = icons[index] || icons[0];
-          return (
-            <Link
-              key={item.title}
-              href={hrefs[index] || "/"}
-              className="group block bauhaus-card bauhaus-card-hover p-5 no-underline"
-            >
-              <div className="flex items-start gap-4">
-                {Icon && (
-                  <div className="w-10 h-10 flex items-center justify-center border-2 border-bauhaus-ochre/30 text-bauhaus-ochre shrink-0 group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                )}
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-lg font-semibold tracking-normal group-hover:text-bauhaus-ochre transition-colors">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
-                    {item.description}
-                  </p>
-                  <span className="mt-3 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-bauhaus-ochre group-hover:gap-2.5 transition-all">
-                    {label}
-                    <ArrowRight className="h-3 w-3" />
-                  </span>
-                </div>
-              </div>
-            </Link>
-          );
-        })}
+      <div className="archive-directory">
+        {sortedItems.map(({ item, index }) => (
+          <InternalLinkCard
+            key={item.title}
+            href={hrefs[index]}
+            title={item.title}
+            description={item.description}
+            icon={ARCHIVE_ICONS[index]}
+            label={label}
+          />
+        ))}
       </div>
     </div>
   );

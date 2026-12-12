@@ -1,3 +1,4 @@
+import { glossaryTerms } from "@/data/glossary";
 import { SectionIntro } from "@/components/section-intro";
 import type { Metadata } from "next";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
@@ -54,7 +55,20 @@ export default async function LangGlossaryPage({ params }: Props) {
         className="container mx-auto px-4 py-8 md:py-12"
         direction="up"
       >
-        <GlossaryClient t={t.glossaryUI} />
+        <GlossaryClient
+          t={t.glossaryUI}
+          termOfDay={
+            glossaryTerms[new Date().getUTCDate() % glossaryTerms.length]
+          }
+          clearLabel={t.publications.clear}
+          hideLabel={
+            lang === "en"
+              ? "Hide term of the day"
+              : lang === "uz"
+                ? "Kun atamasini yashirish"
+                : "Скрыть термин дня"
+          }
+        />
       </AnimateOnScroll>
 
       <section className="border-t border-border">

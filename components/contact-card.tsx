@@ -82,7 +82,8 @@ export function ContactCard({
           <button
             type="button"
             onClick={() => setExpanded(!expanded)}
-            className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hover:text-bauhaus-ochre transition-colors min-h-[44px]"
+            aria-expanded={expanded}
+            className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground hover:text-bauhaus-ochre transition-colors min-h-[44px]"
           >
             <ChevronDown
               className={`h-3.5 w-3.5 transition-transform duration-200 ${

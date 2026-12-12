@@ -156,7 +156,7 @@ export default async function LangHymnPage({ params }: Props) {
 
         <div className="mt-10 pt-6 border-t border-bauhaus-blue/15">
           <div className="h-px w-14 bg-bauhaus-ochre/40" />
-          <p className="mt-3 text-[10px] font-sans text-bauhaus-blue/40 uppercase tracking-wider">
+          <p className="mt-3 text-xs font-sans text-muted-foreground uppercase tracking-wider">
             10 Саммит психологов, Санкт-Петербург, 5 июня 2016 г.
           </p>
         </div>

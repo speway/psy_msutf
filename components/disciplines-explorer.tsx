@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback, useId } from "react";
+import { useState, useMemo, useCallback } from "react";
 import {
   Search,
   RotateCcw,
@@ -9,12 +9,15 @@ import {
   Languages,
   Check,
 } from "lucide-react";
+import { SearchField } from "./search-field";
 import { disciplinesData } from "@/data/disciplines";
 import type { EducationLevel } from "@/data/disciplines";
 import type { DisciplinesUITranslation } from "@/data/i18n";
 
 interface DisciplinesExplorerProps {
   t: DisciplinesUITranslation;
+  clearLabel: string;
+  allCourses: string;
   disciplineNotice?: string;
 }
 
@@ -32,13 +35,14 @@ function getCountedForm(count: number, forms: [string, string, string]) {
 export function DisciplinesExplorer({
   t,
   disciplineNotice,
+  clearLabel,
+  allCourses,
 }: DisciplinesExplorerProps) {
   const [level, setLevel] = useState<EducationLevel>("bachelor");
   const [course, setCourse] = useState<number>(1);
   const [query, setQuery] = useState("");
-  const searchId = useId();
+  const [searchAll, setSearchAll] = useState(true);
 
-  const showLangNotice = t.bachelor !== "Бакалавриат";
 
   const levelOptions: { value: EducationLevel; label: string }[] = [
     { value: "bachelor", label: t.bachelor },
@@ -57,24 +61,23 @@ export function DisciplinesExplorer({
 
   const displayDisciplines = useMemo(() => {
     if (!currentProgram) return [];
-    const courseData = currentProgram.courses.find((c) => c.course === course);
-    if (!courseData) return [];
-
-    if (!query.trim()) return courseData.subjects;
-
     const q = query.toLowerCase().trim();
-    return courseData.subjects.filter((d) => d.toLowerCase().includes(q));
-  }, [currentProgram, course, query]);
+    return currentProgram.courses.flatMap((year) => {
+      if (year.course !== course && !(q && searchAll)) return [];
+      return year.subjects
+        .filter((subject) => subject.toLowerCase().includes(q))
+        .map((subject) => ({ subject, year: year.course }));
+    });
+  }, [currentProgram, course, query, searchAll]);
 
   const handleLevelChange = useCallback((newLevel: EducationLevel) => {
     setLevel(newLevel);
     setCourse(1);
-    setQuery("");
+    setSearchAll(true);
   }, []);
 
   const handleReset = useCallback(() => {
-    setLevel("bachelor");
-    setCourse(1);
+    setSearchAll(true);
     setQuery("");
   }, []);
 
@@ -82,7 +85,7 @@ export function DisciplinesExplorer({
 
   return (
     <div className="disciplines-explorer max-w-[1040px] mx-auto space-y-8">
-      {showLangNotice && disciplineNotice && (
+      {disciplineNotice && (
         <div className="flex items-start gap-2.5 p-4 border-2 border-border/60 bg-muted/30 text-sm text-muted-foreground">
           <Languages className="h-4 w-4 shrink-0 text-bauhaus-ochre mt-0.5" />
           <p>{disciplineNotice}</p>
@@ -97,11 +100,7 @@ export function DisciplinesExplorer({
               key={opt.value}
               onClick={() => handleLevelChange(opt.value)}
               aria-pressed={isSelected}
-              className={`discipline-level-button inline-flex min-w-0 items-center justify-center gap-2.5 px-6 py-2 text-sm font-semibold tracking-wide text-center leading-tight border-2 min-h-12 rounded-md transition-all duration-300 ease-out ${
-                isSelected
-                  ? "bg-primary text-primary-foreground border-primary shadow-bauhaus"
-                  : "border-border/60 text-muted-foreground hover:border-bauhaus-blue/40 hover:text-bauhaus-blue bg-transparent hover:bg-muted/30"
-              }`}
+              className="discipline-level-button inline-flex min-w-0 items-center justify-center gap-2.5 px-6 py-2 text-sm font-semibold tracking-wide text-center leading-tight border-2 min-h-12 rounded-md transition-colors"
             >
               {isSelected ? (
                 <Check className="h-4 w-4" aria-hidden="true" />
@@ -118,22 +117,19 @@ export function DisciplinesExplorer({
         <span className="text-sm font-semibold tracking-wide text-muted-foreground">
           {t.course}:
         </span>
-        <div className="discipline-course-switch grid grid-cols-2 sm:flex gap-3">
+        <div className="discipline-course-switch flex justify-center gap-2">
           {courseOptions.map((c) => {
-            const isSelected = course === c;
+            const isSelected = course === c && !(hasActiveFilters && searchAll);
             return (
               <button
                 key={c}
+                aria-label={`${t.course} ${c}`}
                 onClick={() => {
                   setCourse(c);
-                  setQuery("");
+                  setSearchAll(!hasActiveFilters);
                 }}
                 aria-pressed={isSelected}
-                className={`min-w-0 px-6 py-2 text-sm font-semibold tracking-wide border-2 min-h-12 rounded-md transition-all duration-300 ease-out ${
-                  isSelected
-                    ? "bg-primary text-primary-foreground border-primary shadow-bauhaus"
-                    : "border-border/60 text-muted-foreground hover:border-bauhaus-blue/40 hover:text-bauhaus-blue bg-transparent hover:bg-muted/30"
-                }`}
+                className="min-w-0 px-6 py-2 text-sm font-semibold tracking-wide border-2 min-h-12 rounded-md transition-colors"
               >
                 {c}
               </button>
@@ -143,36 +139,45 @@ export function DisciplinesExplorer({
       </div>
 
       <div className="w-full mx-auto">
-        <label htmlFor={searchId} className="sr-only">
-          {t.searchLabel}
+        <SearchField
+          value={query}
+          onChange={(value) => {
+            setQuery(value);
+            if (!value.trim()) setSearchAll(true);
+          }}
+          label={t.searchLabel}
+          placeholder={t.searchPlaceholder}
+          clearLabel={clearLabel}
+        />
+        <label className="inline-flex min-h-11 items-center gap-2 cursor-pointer text-sm select-none">
+          <span className="relative inline-flex size-11 shrink-0 items-center justify-center -ml-2">
+            <input
+              type="checkbox"
+              className="peer relative z-10 size-11 cursor-pointer opacity-0"
+              checked={searchAll}
+              onChange={(event) => setSearchAll(event.target.checked)}
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none flex size-5 items-center justify-center rounded border-2 border-border bg-card text-primary-foreground transition-colors peer-checked:border-primary peer-checked:bg-primary peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--focus)]"
+            >
+              {searchAll && <Check className="size-3.5 stroke-[3]" />}
+            </span>
+          </span>
+          {allCourses}
         </label>
-        <div className="relative">
-          <Search
-            className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none"
-            aria-hidden="true"
-          />
-          <input
-            id={searchId}
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t.searchPlaceholder}
-            className="w-full pl-11 pr-4 py-3 text-sm border-2 border-border/60 bg-card text-foreground placeholder:text-muted-foreground outline-none transition-all duration-300 focus:border-bauhaus-blue/40"
-            aria-label={t.searchLabel}
-          />
-        </div>
       </div>
 
       {hasActiveFilters && (
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-muted-foreground">
+        <div className="flex flex-wrap gap-2 items-center justify-between">
+          <p role="status" className="text-sm text-muted-foreground">
             {displayDisciplines.length === 0
               ? t.nothingFound
               : `${t.foundCount}: ${displayDisciplines.length}`}
           </p>
           <button
             onClick={handleReset}
-            className="text-xs font-bold uppercase tracking-wider text-bauhaus-ochre hover:text-bauhaus-ochre transition-colors flex items-center gap-1.5"
+            className="min-h-11 text-xs font-bold uppercase tracking-wider text-bauhaus-ochre hover:text-bauhaus-ochre transition-colors flex items-center gap-1.5"
           >
             <RotateCcw className="h-3 w-3" aria-hidden="true" />
             {t.reset}
@@ -211,18 +216,24 @@ export function DisciplinesExplorer({
               </p>
             </div>
           </div>
-          <p className="text-sm font-medium tracking-wide text-muted-foreground">
-            {course} {t.course} &middot; {displayDisciplines.length}{" "}
-            {getCountedForm(displayDisciplines.length, t.subjectForms)}
-          </p>
+          {!hasActiveFilters && (
+            <p className="text-sm font-medium tracking-wide text-muted-foreground">
+              {course} {t.course} &middot; {displayDisciplines.length}{" "}
+              {getCountedForm(displayDisciplines.length, t.subjectForms)}
+            </p>
+          )}
           <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {displayDisciplines.map((discipline, index) => (
+            {displayDisciplines.map(({ subject, year }, index) => (
               <li
-                key={`${discipline}-${index}`}
-                className="flex min-w-0 items-center justify-center border-2 border-border/40 bg-card px-4 py-3.5 text-[15px] font-medium text-foreground leading-snug text-center transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-bauhaus hover:border-bauhaus-blue/20 animate-in duration-700 slide-in-from-bottom-6 fill-mode-both"
-                style={{ animationDelay: `${index * 80}ms` }}
+                key={`${year}-${subject}-${index}`}
+                className="flex min-w-0 flex-col justify-center gap-1 rounded-lg border border-border bg-card px-4 py-3.5 text-[15px] font-medium text-foreground leading-snug"
               >
-                <span className="break-words">{discipline}</span>
+                {hasActiveFilters && (
+                  <span className="text-xs text-bauhaus-ochre">
+                    {t.course} {year}
+                  </span>
+                )}
+                <span className="break-words">{subject}</span>
               </li>
             ))}
           </ul>

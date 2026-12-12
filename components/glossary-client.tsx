@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchField } from "./search-field";
 import { useState, useMemo, useCallback, useId } from "react";
 import {
   Search,
@@ -22,11 +23,9 @@ import type { GlossaryUITranslation } from "@/data/i18n";
 
 interface GlossaryClientProps {
   t: GlossaryUITranslation;
-}
-
-function getTermOfDay(): GlossaryTerm {
-  const index = new Date().getDate() % glossaryTerms.length;
-  return glossaryTerms[index];
+  termOfDay: GlossaryTerm;
+  clearLabel: string;
+  hideLabel: string;
 }
 
 function getRandomTerm(): GlossaryTerm {
@@ -52,7 +51,12 @@ function highlightText(text: string, query: string): React.ReactNode {
   );
 }
 
-export function GlossaryClient({ t }: GlossaryClientProps) {
+export function GlossaryClient({
+  t,
+  termOfDay,
+  hideLabel,
+  clearLabel,
+}: GlossaryClientProps) {
   const [query, setQuery] = useState("");
   const [activeLetter, setActiveLetter] = useState<string | null>(null);
   const [activeCategories, setActiveCategories] = useState<string[]>([]);
@@ -65,7 +69,7 @@ export function GlossaryClient({ t }: GlossaryClientProps) {
   const [showFilters, setShowFilters] = useState(false);
   const searchId = useId();
 
-  const termOfDay = useMemo(() => getTermOfDay(), []);
+  const filtersId = useId();
   const toggleCategory = useCallback((cat: string) => {
     setActiveCategories((prev) =>
       prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
@@ -142,7 +146,8 @@ export function GlossaryClient({ t }: GlossaryClientProps) {
     query.trim() ||
     activeLetter ||
     activeCategories.length > 0 ||
-    sortAlphabetical;
+    sortAlphabetical ||
+    randomTerm;
 
   return (
     <div className="glossary-interface">
@@ -150,19 +155,22 @@ export function GlossaryClient({ t }: GlossaryClientProps) {
       {showTermOfDay && (
         <div className="max-w-[720px] mx-auto mb-8 border-2 border-bauhaus-ochre/30 bg-bauhaus-ochre/[0.03] p-4 sm:p-5 relative">
           <button
-            onClick={() => setShowTermOfDay(false)}
-            className="absolute top-2 right-2 text-muted-foreground hover:text-muted-foreground transition-colors"
-            aria-label={t.termOfDay}
+            onClick={() => {
+              setShowTermOfDay(false);
+              document.getElementById(searchId)?.focus({ preventScroll: true });
+            }}
+            className="absolute top-1 right-1 grid size-11 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            aria-label={hideLabel}
           >
-            <X className="h-3.5 w-3.5" />
+            <X size={18} aria-hidden="true" />
           </button>
           <div className="flex items-start gap-3">
             <div className="hidden sm:flex items-center justify-center w-8 h-8 rounded-full border-2 border-bauhaus-ochre/30 shrink-0 mt-0.5">
               <Sparkles className="h-3.5 w-3.5 text-bauhaus-ochre" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-bauhaus-ochre">
+              <div className="flex items-center gap-2 mb-1 pr-10">
+                <span className="text-xs font-semibold uppercase tracking-wide text-bauhaus-ochre">
                   {t.termOfDay}
                 </span>
               </div>
@@ -180,48 +188,34 @@ export function GlossaryClient({ t }: GlossaryClientProps) {
 
       {/* Search - full width, 16px font */}
       <div className="mx-auto mb-6">
-        <label htmlFor={searchId} className="sr-only">
-          {t.searchLabel}
-        </label>
-        <div className="relative">
-          <Search
-            className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-bauhaus-blue/35"
-            aria-hidden="true"
-          />
-          <input
-            id={searchId}
-            type="text"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setRandomTerm(null);
-              setVisibleCount(ITEMS_PER_PAGE);
-            }}
-            placeholder={t.searchPlaceholder}
-            className="w-full pl-11 pr-4 py-3 text-base border-2 outline-none transition-colors border-bauhaus-blue/15 focus:border-bauhaus-blue/40 bg-bauhaus-blue/[0.02] text-bauhaus-blue placeholder:text-bauhaus-blue/30"
-            aria-label={t.searchLabel}
-          />
-        </div>
+        <SearchField
+          id={searchId}
+          value={query}
+          onChange={(value) => {
+            setQuery(value);
+            setRandomTerm(null);
+            setVisibleCount(ITEMS_PER_PAGE);
+          }}
+          label={t.searchLabel}
+          placeholder={t.searchLabel}
+          clearLabel={clearLabel}
+        />
       </div>
 
-      {/* Alphabet filter - horizontal scroll */}
       <div
-        className="glossary-alphabet mx-auto mb-4 overflow-x-auto scrollbar-none pb-2"
+        className="glossary-alphabet mx-auto mb-4 pb-2"
         role="group"
         aria-label={t.alphabetFilter}
       >
-        <div className="flex gap-1 min-w-max">
+        <div className="flex gap-1">
           <button
             onClick={() => {
               setActiveLetter(null);
+              setRandomTerm(null);
               setVisibleCount(ITEMS_PER_PAGE);
             }}
             aria-pressed={!activeLetter}
-            className={`px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider border transition-colors shrink-0 min-h-[44px] ${
-              !activeLetter
-                ? "bg-primary text-primary-foreground border-primary shadow-[0_0_0_2px_rgba(137,80,187,0.22)]"
-                : "border-bauhaus-blue/20 text-bauhaus-blue/60 hover:border-bauhaus-blue/40 hover:text-bauhaus-blue bg-transparent"
-            }`}
+            className="px-2.5 py-1 text-xs font-bold uppercase tracking-wider border transition-colors shrink-0 min-h-[44px]"
           >
             {t.all}
           </button>
@@ -234,11 +228,7 @@ export function GlossaryClient({ t }: GlossaryClientProps) {
                 setVisibleCount(ITEMS_PER_PAGE);
               }}
               aria-pressed={activeLetter === letter}
-              className={`min-w-[44px] min-h-[44px] text-[13px] font-bold border transition-colors shrink-0 ${
-                activeLetter === letter
-                  ? "bg-primary text-primary-foreground border-primary shadow-[0_0_0_2px_rgba(137,80,187,0.22)]"
-                  : "border-bauhaus-blue/20 text-bauhaus-blue/60 hover:border-bauhaus-blue/40 hover:text-bauhaus-blue bg-transparent"
-              }`}
+              className="min-w-[44px] min-h-[44px] text-[13px] font-bold border transition-colors shrink-0"
             >
               {letter}
             </button>
@@ -251,17 +241,14 @@ export function GlossaryClient({ t }: GlossaryClientProps) {
         <div className="glossary-toolbar flex flex-wrap items-center gap-2">
           <button
             onClick={() => setShowFilters(!showFilters)}
-            aria-pressed={showFilters}
-            className={`px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider border transition-colors min-h-[44px] flex items-center gap-1.5 ${
-              showFilters
-                ? "bg-primary text-primary-foreground border-primary"
-                : "border-bauhaus-blue/15 text-bauhaus-blue/50 hover:border-bauhaus-blue/30 hover:text-bauhaus-blue bg-transparent"
-            }`}
+            aria-expanded={showFilters}
+            aria-controls={showFilters ? filtersId : undefined}
+            className="px-3 py-1.5 text-xs font-bold uppercase tracking-wider border transition-colors min-h-[44px] flex items-center gap-1.5"
           >
             <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
             {t.filtersLabel}
             {activeCategories.length > 0 && (
-              <span className="ml-0.5 text-[10px] opacity-70">
+              <span className="ml-0.5 text-xs">
                 ({activeCategories.length})
               </span>
             )}
@@ -278,17 +265,13 @@ export function GlossaryClient({ t }: GlossaryClientProps) {
               setVisibleCount(ITEMS_PER_PAGE);
             }}
             aria-pressed={sortAlphabetical}
-            className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border transition-colors min-h-[44px] ${
-              sortAlphabetical
-                ? "bg-primary text-primary-foreground border-primary shadow-[0_0_0_2px_rgba(137,80,187,0.22)]"
-                : "border-bauhaus-blue/15 text-bauhaus-blue/50 hover:border-bauhaus-blue/30 hover:text-bauhaus-blue"
-            }`}
+            className="px-2.5 py-1 text-xs font-bold uppercase tracking-wider border transition-colors min-h-[44px]"
           >
             {t.sort}
           </button>
           <button
             onClick={handleRandomClick}
-            className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border border-bauhaus-ochre/30 text-bauhaus-ochre hover:bg-bauhaus-ochre/5 transition-colors flex items-center gap-1 min-h-[44px]"
+            className="px-2.5 py-1 text-xs font-bold uppercase tracking-wider border border-bauhaus-ochre/30 text-bauhaus-ochre hover:bg-bauhaus-ochre/5 transition-colors flex items-center gap-1 min-h-[44px]"
           >
             <Shuffle className="h-2.5 w-2.5" aria-hidden="true" />
             {t.random}
@@ -298,6 +281,7 @@ export function GlossaryClient({ t }: GlossaryClientProps) {
           <div
             className="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-bauhaus-blue/10 animate-in fade-in slide-in-from-top-2 duration-200"
             role="group"
+            id={filtersId}
             aria-label={t.categoryFilter}
           >
             {CATEGORIES.map((cat) => (
@@ -309,11 +293,7 @@ export function GlossaryClient({ t }: GlossaryClientProps) {
                   setVisibleCount(ITEMS_PER_PAGE);
                 }}
                 aria-pressed={activeCategories.includes(cat)}
-                className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider border transition-colors min-h-[44px] ${
-                  activeCategories.includes(cat)
-                    ? "bg-accent text-accent-foreground border-accent shadow-[0_0_0_2px_rgba(255,128,77,0.24)]"
-                    : "border-bauhaus-blue/15 text-bauhaus-blue/50 hover:border-bauhaus-blue/30 hover:text-bauhaus-blue bg-transparent"
-                }`}
+                className="px-2.5 py-1 text-xs font-bold uppercase tracking-wider border transition-colors min-h-[44px]"
               >
                 {cat}
               </button>
@@ -323,35 +303,33 @@ export function GlossaryClient({ t }: GlossaryClientProps) {
       </div>
 
       {/* Filter state info */}
-      {hasActiveFilters && (
-        <div className="glossary-filter-state mx-auto mb-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-muted-foreground">
-            {filteredTerms.length === 0
-              ? t.nothingFound
-              : t.foundCount
-                  .replace("{found}", String(filteredTerms.length))
-                  .replace("{total}", String(glossaryTerms.length))}
-          </p>
+      <div className="glossary-filter-state mx-auto mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p role="status" className="text-sm text-muted-foreground">
+          {t.foundCount
+            .replace("{found}", String(filteredTerms.length))
+            .replace("{total}", String(glossaryTerms.length))}
+        </p>
+        {hasActiveFilters && (
           <button
             onClick={clearAllFilters}
-            className="text-[11px] font-semibold uppercase tracking-wide text-bauhaus-ochre no-underline flex items-center gap-1"
+            className="text-xs font-semibold uppercase tracking-wide text-bauhaus-ochre no-underline flex items-center gap-1"
           >
             <RotateCcw className="h-2.5 w-2.5" aria-hidden="true" />
             {t.resetFilters}
           </button>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Empty state */}
       {filteredTerms.length === 0 && hasActiveFilters && (
         <div className="mx-auto text-center py-16">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-full border-2 border-bauhaus-blue/15 bg-bauhaus-blue/[0.03] mb-4">
-            <Search className="h-5 w-5 text-bauhaus-blue/30" />
+            <Search className="h-5 w-5 text-muted-foreground" />
           </div>
-          <p className="text-sm font-medium text-bauhaus-blue/50">
+          <p className="text-sm font-medium text-muted-foreground">
             {t.nothingFound}
           </p>
-          <p className="text-xs mt-1 text-bauhaus-blue/35">{t.tryChanging}</p>
+          <p className="text-xs mt-1 text-muted-foreground">{t.tryChanging}</p>
         </div>
       )}
 
@@ -359,7 +337,7 @@ export function GlossaryClient({ t }: GlossaryClientProps) {
       {filteredTerms.length > 0 && (
         <div className="mx-auto">
           {randomTerm && (
-            <p className="text-[10px] font-bold uppercase tracking-widest text-bauhaus-ochre mb-3">
+            <p className="text-xs font-bold uppercase tracking-widest text-bauhaus-ochre mb-3">
               {t.randomTermLabel}
             </p>
           )}
@@ -367,7 +345,7 @@ export function GlossaryClient({ t }: GlossaryClientProps) {
             {displayTerms.map((item) => (
               <div
                 key={item.title}
-                className="bauhaus-card bauhaus-card-hover p-4 sm:p-5"
+                className="bauhaus-card p-4 sm:p-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="text-xl font-semibold tracking-tight text-bauhaus-blue">
@@ -384,7 +362,7 @@ export function GlossaryClient({ t }: GlossaryClientProps) {
                   {item.categories.map((cat) => (
                     <span
                       key={cat}
-                      className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border border-bauhaus-blue/15 text-bauhaus-blue/50"
+                      className="px-2 py-0.5 text-xs font-bold uppercase tracking-wider border border-bauhaus-blue/15 text-muted-foreground"
                     >
                       {cat}
                     </span>
@@ -393,13 +371,13 @@ export function GlossaryClient({ t }: GlossaryClientProps) {
                 {/* Related terms - compact */}
                 {item.related.length > 0 && (
                   <details className="group mt-2 pt-2 border-t border-bauhaus-blue/5">
-                    <summary className="text-[10px] font-bold uppercase tracking-wider text-bauhaus-blue/40 cursor-pointer list-none flex items-center gap-1 hover:text-bauhaus-blue/60 transition-colors">
+                    <summary className="text-xs font-bold uppercase tracking-wider text-muted-foreground cursor-pointer list-none flex items-center gap-1 hover:text-foreground transition-colors">
                       <ChevronDown
                         className="h-3 w-3 transition-transform group-open:rotate-180 shrink-0"
                         aria-hidden="true"
                       />
                       {t.relatedLabel}
-                      <span className="text-bauhaus-blue/30 font-normal">
+                      <span className="text-muted-foreground font-normal">
                         ({item.related.length})
                       </span>
                     </summary>
@@ -407,7 +385,7 @@ export function GlossaryClient({ t }: GlossaryClientProps) {
                       {item.related.map((rel) => (
                         <span
                           key={rel}
-                          className="text-[11px] text-bauhaus-blue/40 border border-bauhaus-blue/10 px-1.5 py-0.5"
+                          className="text-xs text-muted-foreground border border-bauhaus-blue/10 px-1.5 py-0.5"
                         >
                           {rel}
                         </span>
@@ -424,10 +402,10 @@ export function GlossaryClient({ t }: GlossaryClientProps) {
             <div className="text-center mt-6">
               <button
                 onClick={showMore}
-                className="px-5 py-2 text-[11px] font-bold uppercase tracking-wider border-2 border-bauhaus-blue/20 text-bauhaus-blue hover:border-bauhaus-blue/40 hover:bg-bauhaus-blue/5 transition-colors"
+                className="px-5 py-2 text-xs font-bold uppercase tracking-wider border-2 border-bauhaus-blue/20 text-bauhaus-blue hover:border-bauhaus-blue/40 hover:bg-bauhaus-blue/5 transition-colors"
               >
                 {t.showMore}
-                <span className="ml-1.5 text-bauhaus-blue/40">
+                <span className="ml-1.5 text-muted-foreground">
                   ({filteredTerms.length - visibleCount})
                 </span>
               </button>
@@ -477,12 +455,12 @@ export function GlossaryClient({ t }: GlossaryClientProps) {
                   </div>
                   {isExpanded ? (
                     <ChevronUp
-                      className="h-4 w-4 text-bauhaus-blue/30 shrink-0"
+                      className="h-4 w-4 text-muted-foreground shrink-0"
                       aria-hidden="true"
                     />
                   ) : (
                     <ChevronDown
-                      className="h-4 w-4 text-bauhaus-blue/30 shrink-0"
+                      className="h-4 w-4 text-muted-foreground shrink-0"
                       aria-hidden="true"
                     />
                   )}
@@ -502,14 +480,15 @@ export function GlossaryClient({ t }: GlossaryClientProps) {
                                 setActiveLetter(null);
                                 setActiveCategories([]);
                                 setRandomTerm(null);
-                                window.scrollTo({ top: 0, behavior: "smooth" });
+                                setVisibleCount(ITEMS_PER_PAGE);
+                                document.getElementById(searchId)?.focus();
                               }}
-                              className="text-sm text-left text-bauhaus-blue/70 hover:text-bauhaus-blue no-underline transition-colors"
+                              className="text-sm text-left text-muted-foreground hover:text-bauhaus-blue no-underline transition-colors"
                             >
                               {termTitle}
                             </button>
                             {term && (
-                              <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">
+                              <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
                                 {term.shortDefinition}
                               </p>
                             )}

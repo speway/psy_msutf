@@ -41,6 +41,15 @@ export default async function LangPublicationsPage({ params }: Props) {
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
   );
 
+  // Use the same locale data for the initial HTML and client-side filtering.
+  const formatter = new Intl.DateTimeFormat(
+    lang === "uz" ? "uz-UZ" : lang === "en" ? "en-US" : "ru-RU",
+    { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }
+  );
+  const feed = sortedPosts.map(({ id, cleanTitle, excerpt, date, rubric, coverTitle }) => ({
+    id, cleanTitle, excerpt, date, rubric, coverTitle, dateLabel: formatter.format(new Date(date)),
+  }));
+
   return (
     <div className="page-publications relative animate-in fade-in slide-in-from-bottom-4 duration-500">
       <SectionIntro
@@ -55,7 +64,7 @@ export default async function LangPublicationsPage({ params }: Props) {
 
       <div className="container mx-auto px-4 pt-6 sm:pt-8 md:pt-10 pb-12 sm:pb-14">
         <div className="max-w-[1200px] mx-auto">
-          <PostFeed posts={sortedPosts} lang={lang} />
+          <PostFeed posts={feed} lang={lang} />
         </div>
       </div>
     </div>

@@ -63,7 +63,12 @@ export default async function RootLayout({
     langCookie === "en" || langCookie === "uz" ? langCookie : "ru";
 
   return (
-    <html lang={htmlLang} className="font-sans" suppressHydrationWarning>
+    <html
+      lang={htmlLang}
+      className="font-sans"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
         <link
           rel="preload"
@@ -88,26 +93,14 @@ export default async function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){try{var l=localStorage.getItem('lang');if(l){document.documentElement.setAttribute('lang',l);}}catch(e){}})()",
-          }}
-        />
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "(function(){try{if(localStorage.getItem('reading-mode')==='true'){document.body.classList.add('reading-mode');}var fs=localStorage.getItem('font-scale');if(fs){document.documentElement.style.setProperty('--font-scale',fs);}}catch(e){}})()",
+              "(function(){var l=location.pathname.split('/')[1];if(['ru','en','uz'].includes(l))document.documentElement.lang=l;})()",
           }}
         />
       </head>
       <body className="antialiased min-h-screen bg-background flex flex-col">
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "(function(){try{if(localStorage.getItem('presentation-mode')==='true'){document.body.classList.add('presentation-mode');}}catch(e){}})()",
-          }}
-        />
         <SkipLink />
         <SiteHeader />
-        <main id="main-content" className="flex-1 page-reveal">
+        <main id="main-content" tabIndex={-1} className="flex-1 page-reveal">
           {children}
         </main>
         <SiteFooter />
