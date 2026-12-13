@@ -42,6 +42,7 @@ export default async function LangGlossaryPage({ params }: Props) {
     <div className="page-glossary relative animate-in fade-in slide-in-from-bottom-4 duration-500">
       <SectionIntro
         title={t.glossary.title}
+        description={t.roadmap.relatedCards[0].description}
         eyebrow={t.glossary.badge}
         number="02"
         lang={lang}
@@ -100,7 +101,6 @@ export default async function LangGlossaryPage({ params }: Props) {
           </div>
         </div>
       </section>
-
     </div>
   );
 }

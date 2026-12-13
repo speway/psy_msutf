@@ -70,7 +70,7 @@ export default async function LangProjectsPage({ params }: Props) {
         className="container mx-auto px-4 py-12 md:py-16"
         direction="up"
       >
-        <div className="max-w-[960px] mx-auto">
+        <div className="max-w-[1180px] mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {blocks.map((block) => {
               const Icon = BLOCK_ICONS[block.icon] || Beaker;
@@ -79,7 +79,7 @@ export default async function LangProjectsPage({ params }: Props) {
                   key={block.title}
                   className="border-2 border-bauhaus-blue/15 bg-card p-6 sm:p-8 flex flex-col hover:border-bauhaus-ochre/50 transition-colors duration-300"
                 >
-                  <div className="flex items-center gap-4 mb-4">
+                  <div className="flex flex-col items-start gap-4 mb-4">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center border-2 border-bauhaus-blue/20 bg-bauhaus-blue/[0.03]">
                       <Icon className="h-5 w-5 text-bauhaus-blue/70" />
                     </div>
@@ -87,14 +87,14 @@ export default async function LangProjectsPage({ params }: Props) {
                       {block.title}
                     </h2>
                   </div>
-                  <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground mb-4 flex-1">
+                  <p className="text-[15px] leading-relaxed text-muted-foreground mb-4 flex-1">
                     {block.description}
                   </p>
                   <ul className="space-y-1.5 mt-auto pt-2 border-t border-bauhaus-blue/10">
                     {block.items.map((item) => (
                       <li
                         key={item}
-                        className="flex items-start gap-2 text-xs text-muted-foreground"
+                        className="flex items-start gap-2 text-sm text-muted-foreground"
                       >
                         <span className="block w-1.5 h-1.5 rounded-full bg-bauhaus-ochre/50 mt-[5px] shrink-0" />
                         {item}
@@ -107,7 +107,6 @@ export default async function LangProjectsPage({ params }: Props) {
           </div>
         </div>
       </AnimateOnScroll>
-
     </div>
   );
 }

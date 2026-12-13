@@ -70,6 +70,11 @@ export function GlossaryClient({
   const searchId = useId();
 
   const filtersId = useId();
+  function filterByLetter(letter: string | null) {
+    setActiveLetter(letter);
+    setRandomTerm(null);
+    setVisibleCount(ITEMS_PER_PAGE);
+  }
   const toggleCategory = useCallback((cat: string) => {
     setActiveCategories((prev) =>
       prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
@@ -206,13 +211,22 @@ export function GlossaryClient({
         role="group"
         aria-label={t.alphabetFilter}
       >
-        <div className="flex gap-1">
+        <label className="flex md:hidden items-center justify-between gap-3 text-sm">
+          {t.alphabetFilter}
+          <select
+            className="bauhaus-native-select min-w-28"
+            value={activeLetter ?? ""}
+            onChange={(e) => filterByLetter(e.target.value || null)}
+          >
+            <option value="">{t.all}</option>
+            {ALPHABET.map((letter) => (
+              <option key={letter}>{letter}</option>
+            ))}
+          </select>
+        </label>
+        <div className="hidden md:flex gap-1">
           <button
-            onClick={() => {
-              setActiveLetter(null);
-              setRandomTerm(null);
-              setVisibleCount(ITEMS_PER_PAGE);
-            }}
+            onClick={() => filterByLetter(null)}
             aria-pressed={!activeLetter}
             className="px-2.5 py-1 text-xs font-bold uppercase tracking-wider border transition-colors shrink-0 min-h-[44px]"
           >
@@ -221,11 +235,9 @@ export function GlossaryClient({
           {ALPHABET.map((letter) => (
             <button
               key={letter}
-              onClick={() => {
-                setActiveLetter(activeLetter === letter ? null : letter);
-                setRandomTerm(null);
-                setVisibleCount(ITEMS_PER_PAGE);
-              }}
+              onClick={() =>
+                filterByLetter(activeLetter === letter ? null : letter)
+              }
               aria-pressed={activeLetter === letter}
               className="min-w-[44px] min-h-[44px] text-[13px] font-bold border transition-colors shrink-0"
             >

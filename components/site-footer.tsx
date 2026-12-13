@@ -1,5 +1,6 @@
 "use client";
 
+import { learningLabs } from "@/lib/learning-labs";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { getTranslations, useLangFromPath } from "@/lib/i18n";
@@ -14,13 +15,7 @@ export function SiteFooter({ lang }: SiteFooterProps) {
   const pathLang = useLangFromPath(pathname);
   const currentLang = lang || pathLang;
   const t = getTranslations(currentLang);
-  const labsLabel =
-    currentLang === "en"
-      ? "Learning labs"
-      : currentLang === "uz"
-        ? "O'quv laboratoriyalari"
-        : "Учебные лаборатории";
-
+  const { heading: labsLabel, tools } = learningLabs(currentLang);
   const mid = Math.ceil(t.footer.links.length / 2);
 
   return (
@@ -94,30 +89,14 @@ export function SiteFooter({ lang }: SiteFooterProps) {
             <h3>{labsLabel}</h3>
             <nav aria-label={labsLabel}>
               <ul>
-                <li>
-                  <a
-                    href="https://psy-stat-lab.vercel.app"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    StatLab
-                    <ArrowUpRight />
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://psy-case-trainer.vercel.app"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {currentLang === "ru"
-                      ? "Тренажёр психолога"
-                      : currentLang === "uz"
-                        ? "Psixolog trenajyori"
-                        : "Case Trainer"}
-                    <ArrowUpRight />
-                  </a>
-                </li>
+                {tools.map(({ title, href }) => (
+                  <li key={href}>
+                    <a href={href} target="_blank" rel="noopener noreferrer">
+                      {title}
+                      <ArrowUpRight aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
               </ul>
             </nav>
           </div>

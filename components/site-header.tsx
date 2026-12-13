@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Send } from "lucide-react";
 import { useState, useEffect, useCallback, useRef } from "react";
+import { ScrollToTop } from "./scroll-to-top";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { getTranslations, localizeHref, useLangFromPath } from "@/lib/i18n";
@@ -93,6 +94,13 @@ export function SiteHeader() {
       pathname.startsWith(`/${lang}/posts/`)
     )
       return "location";
+    if (
+      href === localizeHref("/archive", lang) &&
+      /^\/(ru|en|uz)\/(history|people|hymn|projects|timeline|department)$/.test(
+        pathname
+      )
+    )
+      return "location";
     return undefined;
   }
 
@@ -126,11 +134,7 @@ export function SiteHeader() {
                 key={link.label}
                 href={link.href}
                 aria-current={current(link.href)}
-                className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors flex items-center whitespace-nowrap min-h-[38px] ${
-                  current(link.href)
-                    ? "bg-primary/10 text-primary font-semibold"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                }`}
+                className="nav-link"
               >
                 {link.label}
               </Link>
@@ -145,16 +149,17 @@ export function SiteHeader() {
                 href="https://t.me/psy_msutf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="telegram-chip inline-flex items-center gap-1 min-h-[38px]"
+                className="telegram-chip"
               >
-                <Send className="h-3 w-3" aria-hidden="true" />
+                <Send size={17} aria-hidden="true" />
                 {t.nav.telegram}
               </a>
             </div>
+            {!isMobileMenuOpen && <ScrollToTop />}
             <button
               ref={burgerRef}
               onClick={() => setIsMobileMenuOpen((v) => !v)}
-              className="mobile-menu-trigger xl:hidden flex h-11 w-11 items-center justify-center"
+              className="mobile-menu-trigger xl:hidden flex h-12 w-12 items-center justify-center"
               aria-label={
                 lang === "en"
                   ? isMobileMenuOpen

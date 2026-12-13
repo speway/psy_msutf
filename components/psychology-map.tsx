@@ -40,7 +40,7 @@ export function PsychologyMap({
             className="knowledge-entry"
             key={node.href}
           >
-            <span className="knowledge-number">
+            <span aria-hidden="true" className="knowledge-number">
               {String(index + 1).padStart(2, "0")}
             </span>
             <Icon className="knowledge-icon" aria-hidden="true" />

@@ -4,11 +4,12 @@ import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
-  BookOpen,
-  Brain,
-  ChartNoAxesCombined,
   GraduationCap,
+  DraftingCompass,
+  Clock3,
 } from "lucide-react";
+import { learningLabs } from "@/lib/learning-labs";
+import { LabPlate } from "@/components/lab-plate";
 import { getSitePosts } from "@/lib/post-source";
 import { normalizePosts } from "@/lib/normalize";
 import { PsychologyMap } from "@/components/psychology-map";
@@ -50,33 +51,30 @@ export default async function LangHomePage({ params }: Props) {
   const latest = [...posts]
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
     .slice(0, 3);
-  const quickLinks = [
-    {
-      title: c.caseAction,
-      href: "https://psy-case-trainer.vercel.app",
-      Icon: Brain,
-      external: true,
+  const { heading: labHeading, tools } = learningLabs(lang);
+  const labels = {
+    ru: {
+      publications: "публикации",
+      labs: "лаборатории",
+      minutes: "мин чтения",
+      figure: "Рис.",
     },
-    {
-      title: c.statAction,
-      href: "https://psy-stat-lab.vercel.app",
-      Icon: ChartNoAxesCombined,
-      external: true,
+    en: {
+      publications: "publications",
+      labs: "labs",
+      minutes: "min read",
+      figure: "Fig.",
     },
-    {
-      title: c.termAction,
-      href: lh("/glossary"),
-      Icon: BookOpen,
-      external: false,
+    uz: {
+      publications: "nashr",
+      labs: "laboratoriya",
+      minutes: "daq. o‘qish",
+      figure: "Rasm",
     },
-    {
-      title: c.studyAction,
-      href: lh("/disciplines"),
-      Icon: GraduationCap,
-      external: false,
-    },
-  ];
-
+  };
+  const { publications, labs, minutes, figure } =
+    labels[lang as keyof typeof labels] ?? labels.ru;
+  const today = glossaryTerms[new Date().getUTCDate() % glossaryTerms.length];
   return (
     <div className="psychology-home">
       <section className="editorial-hero container">
@@ -98,9 +96,18 @@ export default async function LangHomePage({ params }: Props) {
               <ArrowUpRight size={19} aria-hidden="true" />
             </Link>
             <Link href={lh("/publications")} className="editorial-text-link">
-              {c.read}
+              {t.nav.publications}
               <ArrowRight size={17} aria-hidden="true" />
             </Link>
+          </div>
+          <div className="sector-index">
+            <span>
+              <b>{posts.length}</b> {publications}
+            </span>
+            <span>
+              <b>{tools.length}</b> {labs}
+            </span>
+            <span>RU / EN / UZ</span>
           </div>
         </div>
         <figure className="editorial-hero-art">
@@ -113,125 +120,104 @@ export default async function LangHomePage({ params }: Props) {
               sizes="(max-width: 700px) 92vw, (max-width: 1100px) 44vw, 560px"
             />
           </div>
+          <span className="psi-seal" aria-hidden="true">
+            Ψ
+          </span>
           <figcaption>
+            <b>{figure} 01</b>
+            <strong>{c.visualLabel}</strong>
             <span>{c.visualCaption}</span>
           </figcaption>
         </figure>
       </section>
 
-      <nav className="quick-access container" aria-label={c.fast}>
-        <span className="quick-access-label">{c.fast}</span>
-        <div className="quick-access-links">
-          {quickLinks.map(({ title, href, Icon, external }) => (
-            <Link
-              href={href}
-              key={href}
-              className="quick-access-link"
-              {...(external
-                ? { target: "_blank", rel: "noopener noreferrer" }
-                : {})}
-            >
-              <Icon size={21} strokeWidth={1.5} aria-hidden="true" />
-              <span>{title}</span>
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          ))}
+      <section className="practice-section container" id="practice">
+        <div className="editorial-section-head">
+          <p className="editorial-eyebrow">{c.labLabel}</p>
+          <h2>{labHeading}</h2>
         </div>
-      </nav>
-
-      <section className="practice-section" id="practice">
-        <div className="container">
-          <div className="editorial-section-head">
-            <div>
-              <p className="editorial-eyebrow">{c.labLabel}</p>
-              <h2>
-                {c.labTitle}
-                <br />
-                <em>{c.labAccent}</em>
-              </h2>
-            </div>
-            <p className="section-description">{c.labLead}</p>
-          </div>
-          <div className="practice-grid">
-            <a
-              className="practice-card practice-cases group"
-              href="https://psy-case-trainer.vercel.app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <div className="practice-card-meta">
-                <span>{c.casesTag}</span>
-                <ArrowUpRight size={20} aria-hidden="true" className="practice-arrow" />
-              </div>
-              <div className="practice-icon-badge" aria-hidden="true">
-                <Brain size={32} strokeWidth={1.75} />
-              </div>
-              <h3>{c.cases}</h3>
-              <p>{c.casesDesc}</p>
-              <span className="practice-cta">
-                {c.open}
-                <ArrowRight size={16} aria-hidden="true" />
-              </span>
-            </a>
-            <a
-              className="practice-card practice-stats group"
-              href="https://psy-stat-lab.vercel.app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <div className="practice-card-meta">
-                <span>{c.statsTag}</span>
-                <ArrowUpRight size={20} aria-hidden="true" className="practice-arrow" />
-              </div>
-              <div className="practice-icon-badge" aria-hidden="true">
-                <ChartNoAxesCombined size={32} strokeWidth={1.75} />
-              </div>
-              <h3>{c.stats}</h3>
-              <p>{c.statsDesc}</p>
-              <span className="practice-cta">
-                {c.open}
-                <ArrowRight size={16} aria-hidden="true" />
-              </span>
-            </a>
-          </div>
+        <div className="practice-grid">
+          {tools.map(({ title, href, tag, desc, kind }) => {
+            const Icon =
+              kind === "exams"
+                ? GraduationCap
+                : kind === "research"
+                  ? DraftingCompass
+                  : null;
+            return (
+              <a
+                key={href}
+                className={Icon ? "practice-link" : "practice-card"}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {Icon ? (
+                  <>
+                    <Icon aria-hidden="true" />
+                    <strong>{title}</strong>
+                  </>
+                ) : (
+                  <>
+                    <LabPlate distribution={kind === "stats"} />
+                    <span className="practice-tag">{tag}</span>
+                    <h3>{title}</h3>
+                    <p>{desc}</p>
+                    <span className="practice-cta">
+                      {c.open} <ArrowRight size={18} aria-hidden="true" />
+                    </span>
+                  </>
+                )}
+                <ArrowUpRight size={22} aria-hidden="true" />
+              </a>
+            );
+          })}
         </div>
       </section>
 
       <section className="knowledge-section container">
-        <div className="knowledge-heading">
+        <div className="editorial-section-head">
           <p className="editorial-eyebrow">{c.knowledgeLabel}</p>
-          <h2>
-            {c.knowledgeTitle}
-            <br />
-            <em>{c.knowledgeAccent}</em>
-          </h2>
-          <p>{c.knowledgeLead}</p>
-          <div className="knowledge-totals">
-            <div>
-              <strong>{glossaryTerms.length}</strong>
-              <span>{c.terms}</span>
-            </div>
-            <div>
-              <strong>{posts.length}</strong>
-              <span>{c.publications}</span>
-            </div>
-          </div>
+          <h2>{t.map.heading}</h2>
         </div>
-        <PsychologyMap
-          heading={t.map.heading}
-          description={t.map.description}
-          nodes={t.map.nodes}
-          locale={lang}
-        />
+        <div className="knowledge-grid">
+          <Link className="term-feature" href={lh("/glossary")}>
+            <span className="editorial-eyebrow">{t.glossaryUI.termOfDay}</span>
+            <h3 lang="ru">{today.title}</h3>
+            <p lang="ru">{today.shortDefinition}</p>
+            <span className="practice-cta">
+              {t.nav.glossary} · {glossaryTerms.length}{" "}
+              <ArrowRight size={18} aria-hidden="true" />
+            </span>
+          </Link>
+          <PsychologyMap
+            heading={t.map.heading}
+            description={t.map.description}
+            nodes={t.map.nodes}
+            locale={lang}
+          />
+        </div>
+        <Link href={lh("/roadmap")} className="route-feature">
+          <div>
+            <h3>
+              {t.roadmapUI.heading} {t.roadmapUI.headingLine2}
+            </h3>
+            <p>{t.roadmapUI.description}</p>
+          </div>
+          <span className="route-steps" aria-hidden="true">
+            {Array.from({ length: 7 }, (_, i) => (
+              <span key={i}>0{i + 1}</span>
+            ))}
+          </span>
+          <ArrowUpRight aria-hidden="true" />
+        </Link>
       </section>
 
       <section className="journal-section">
         <div className="container">
           <div className="editorial-section-head">
-            <div>
-              <p className="editorial-eyebrow">{c.latestLabel}</p>
-              <h2>{c.latestTitle}</h2>
-            </div>
+            <p className="editorial-eyebrow">{c.latestLabel}</p>
+            <h2>{c.latestTitle}</h2>
             <Link href={lh("/publications")} className="editorial-text-link">
               {c.latestAll}
               <ArrowUpRight size={18} aria-hidden="true" />
@@ -248,9 +234,16 @@ export default async function LangHomePage({ params }: Props) {
                   <span>
                     {t.publications.rubrics[post.rubric] || post.rubric}
                   </span>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <span>
+                    <Clock3 size={14} aria-hidden="true" />{" "}
+                    {Math.ceil(
+                      post.contentClean.trim().split(/\s+/).length / 200
+                    )}{" "}
+                    {minutes}
+                  </span>
                 </div>
                 <h3 lang="ru">{post.cleanTitle}</h3>
+                {index === 0 && <p lang="ru">{post.excerpt}</p>}
                 <div className="journal-card-bottom">
                   <time dateTime={post.date}>
                     {new Intl.DateTimeFormat(
@@ -277,7 +270,7 @@ export default async function LangHomePage({ params }: Props) {
       </section>
 
       <section className="community-section container">
-        <p className="editorial-eyebrow">{c.communityLabel}</p>
+        <p className="editorial-eyebrow">04 / {c.communityLabel}</p>
         <div className="community-inner">
           <h2>
             {c.communityTitle}

@@ -24,7 +24,10 @@ export function SectionIntro({
             <ArrowUpLeft size={16} aria-hidden="true" />
             {t.nav.shortTitle}
           </Link>
-          <span>{eyebrow}</span>
+          <span>
+            {number}
+            {eyebrow !== title && <> / {eyebrow}</>}
+          </span>
         </div>
         <div className="section-intro-main">
           <div>
@@ -32,7 +35,19 @@ export function SectionIntro({
             {description && <p>{description}</p>}
           </div>
           <span className="section-intro-index" aria-hidden="true">
-            {number}
+            <svg viewBox="0 0 300 180" fill="none" stroke="currentColor">
+              {Array.from({ length: 15 }, (_, i) => (
+                <ellipse
+                  key={i}
+                  cx="150"
+                  cy="90"
+                  rx="144"
+                  ry="50"
+                  transform={`rotate(${i * 4 - 28} 150 90)`}
+                />
+              ))}
+            </svg>
+            <b>{number}</b>
           </span>
         </div>
       </div>

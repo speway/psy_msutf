@@ -28,7 +28,6 @@ function PostFeedInner({ posts, lang = "ru" }: PostFeedProps) {
   const pathname = usePathname();
   const t = getTranslations(lang);
   const activeRubric = searchParams.get("rubric") || "";
-  const tabs = useRef<HTMLDivElement>(null);
   const [searchQuery, setSearchQuery] = useState(searchParams.get("q") ?? "");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [view, setView] = usePreference("compactView", "false");
@@ -45,19 +44,6 @@ function PostFeedInner({ posts, lang = "ru" }: PostFeedProps) {
       window.removeEventListener("popstate", restoreQuery);
     };
   }, []);
-
-  useEffect(() => {
-    const row = tabs.current;
-    const selected = row?.querySelector<HTMLButtonElement>(
-      '[aria-pressed="true"]'
-    );
-    if (!row || !selected) return;
-    const offset =
-      selected.getBoundingClientRect().left - row.getBoundingClientRect().left;
-    if (offset < 0 || offset + selected.offsetWidth > row.clientWidth) {
-      row.scrollLeft += offset;
-    }
-  }, [activeRubric]);
 
   const q = searchQuery.trim().toLowerCase();
   const filteredPosts = useMemo(
@@ -158,32 +144,42 @@ function PostFeedInner({ posts, lang = "ru" }: PostFeedProps) {
       </div>
 
       <div
-        className="post-feed-tabs sticky top-[72px] z-20 bg-background -mx-4 px-4 py-3 border-b border-border/60 mb-6"
+        className="post-feed-tabs pb-3 border-b border-border"
         role="group"
         aria-label={t.publications.rubric}
       >
-        <div className="relative">
-          <div
-            ref={tabs}
-            className="flex gap-2 overflow-x-auto md:flex-wrap md:overflow-visible snap-x py-1"
-          >
-            {rubrics.map(({ rubric, count }) => {
-              const label = rubric
+        <select
+          className="bauhaus-native-select w-full md:hidden"
+          value={activeRubric}
+          aria-label={t.publications.rubric}
+          onChange={(e) => handleRubricClick(e.target.value)}
+        >
+          {rubrics.map(({ rubric, count }) => (
+            <option value={rubric} key={rubric}>
+              {rubric
                 ? t.publications.rubrics[rubric] || rubric
-                : t.publications.all;
-              return (
-                <button
-                  key={rubric}
-                  onClick={() => handleRubricClick(rubric)}
-                  aria-pressed={activeRubric === rubric}
-                  className="shrink-0 snap-start px-3 py-2 text-sm transition-colors"
-                >
-                  {label}
-                  <span className="ml-1.5 text-xs">{count}</span>
-                </button>
-              );
-            })}
-          </div>
+                : t.publications.all}{" "}
+              · {count}
+            </option>
+          ))}
+        </select>
+        <div className="hidden md:flex flex-wrap gap-2 py-1">
+          {rubrics.map(({ rubric, count }) => {
+            const label = rubric
+              ? t.publications.rubrics[rubric] || rubric
+              : t.publications.all;
+            return (
+              <button
+                key={rubric}
+                onClick={() => handleRubricClick(rubric)}
+                aria-pressed={activeRubric === rubric}
+                className="px-3 py-2 text-sm transition-colors"
+              >
+                {label}
+                <span className="ml-1.5 text-xs">{count}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -298,7 +294,7 @@ function PostCard({ post, index, context, t, lang }: PostCardProps) {
             {post.excerpt && (
               <p
                 lang="ru"
-                className="text-xs sm:text-sm text-muted-foreground leading-relaxed mb-4 line-clamp-3 flex-1"
+                className="text-xs sm:text-sm text-muted-foreground leading-relaxed mb-4 flex-1"
               >
                 {post.excerpt}
               </p>
@@ -343,7 +339,7 @@ function CompactPostCard({ post, t, lang, context }: CompactPostCardProps) {
         )}
         <h3
           lang="ru"
-          className="text-sm sm:text-base font-semibold leading-snug text-foreground group-hover:text-primary transition-colors line-clamp-1 flex-1 min-w-0"
+          className="text-sm sm:text-base font-semibold leading-snug text-foreground group-hover:text-primary transition-colors flex-1 min-w-0"
         >
           {post.cleanTitle}
         </h3>

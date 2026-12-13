@@ -81,6 +81,7 @@ export default async function LangHistoryPage({ params }: Props) {
     <div className="relative animate-in fade-in slide-in-from-bottom-4 duration-500 ">
       <SectionIntro
         title={title}
+        description={getTranslations(lang).glossary.relatedCards[2].description}
         eyebrow={badgeText}
         number="05.1"
         lang={lang}
@@ -120,7 +121,7 @@ export default async function LangHistoryPage({ params }: Props) {
 
             <div className="relative">
               <div
-                className="absolute left-[19px] top-0 bottom-0 w-px hidden sm:block"
+                className="absolute left-[24px] top-0 bottom-0 w-px hidden sm:block"
                 style={{ backgroundColor: "var(--border)" }}
               />
 
@@ -130,9 +131,9 @@ export default async function LangHistoryPage({ params }: Props) {
                     key={item.year}
                     className="relative flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-6"
                   >
-                    <div className="flex sm:flex-col items-center gap-3 sm:items-end sm:w-20 shrink-0">
+                    <div className="flex sm:flex-col items-center gap-3 sm:items-start sm:w-12 shrink-0">
                       <span
-                        className="inline-flex items-center justify-center sm:w-10 sm:h-10 w-8 h-8 rounded-full text-xs font-bold border-2 shrink-0"
+                        className="inline-flex items-center justify-center size-12 rounded-full whitespace-nowrap font-mono text-sm border shrink-0"
                         style={{
                           borderColor: HISTORY_INK,
                           color: HISTORY_INK,
@@ -152,7 +153,7 @@ export default async function LangHistoryPage({ params }: Props) {
                     </div>
                     <div className="flex-1 pb-4 sm:pb-0">
                       <h3
-                        className="text-sm font-bold mb-1"
+                        className="text-lg mb-1"
                         style={{ color: HISTORY_INK }}
                       >
                         {item.title}
@@ -160,8 +161,7 @@ export default async function LangHistoryPage({ params }: Props) {
                       <p
                         className="text-xs sm:text-sm leading-relaxed"
                         style={{
-                          color:
-                            "var(--muted-foreground)",
+                          color: "var(--muted-foreground)",
                         }}
                       >
                         {item.description}
@@ -248,7 +248,6 @@ export default async function LangHistoryPage({ params }: Props) {
           </div>
         </div>
       </AnimateOnScroll>
-
     </div>
   );
 }

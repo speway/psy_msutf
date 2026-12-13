@@ -21,7 +21,7 @@ export function LanguageSwitcher({
   return (
     <HeaderOptions
       compact={compact}
-      label={`${label} · ${names[current]}`}
+      label={`${label} · ${current.toUpperCase()} · ${names[current]}`}
       trigger={
         <>
           <Languages size={16} aria-hidden="true" />
@@ -36,7 +36,7 @@ export function LanguageSwitcher({
           lang={code}
           aria-pressed={current === code}
           className="dropdown-item"
-          aria-label={names[code]}
+          aria-label={compact ? `${flag} · ${names[code]}` : names[code]}
           onClick={() => {
             onClose?.();
             if (current === code) return;

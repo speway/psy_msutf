@@ -33,12 +33,5 @@ export default function LangLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <div
-      className="animate-in fade-in slide-in-from-bottom-4 duration-500"
-      style={{ animationFillMode: "backwards" }}
-    >
-      {children}
-    </div>
-  );
+  return children;
 }

@@ -7,7 +7,7 @@ import { normalizePost, normalizePosts } from "@/lib/normalize";
 import type { NormalizedPost } from "@/lib/normalize";
 import { ReadingTools } from "@/components/reading-tools";
 import { BauhausCover } from "@/components/bauhaus-cover";
-import { BauhausDecor } from "@/components/bauhaus-decor";
+
 import { getPostRubric } from "@/lib/rubric";
 import { getTranslations, localizeHref } from "@/lib/i18n";
 
@@ -86,8 +86,6 @@ export default async function LangPostPage({ params, searchParams }: Props) {
 
   return (
     <div className="relative animate-in fade-in duration-300">
-      <BauhausDecor />
-
       <article className="reading-article mx-auto px-5 pt-4 pb-8 md:pt-8 md:pb-12">
         <Link
           href={lh("/publications") + context}
@@ -98,7 +96,7 @@ export default async function LangPostPage({ params, searchParams }: Props) {
           {t.post.backLabel}
         </Link>
 
-        <div className="flex flex-wrap items-center gap-3 mb-4">
+        <div className="reading-meta flex flex-wrap items-center gap-3 mb-4">
           {rubric && (
             <span className="reading-rubric">
               {t.publications.rubrics[rubric] || rubric}
@@ -191,7 +189,7 @@ export default async function LangPostPage({ params, searchParams }: Props) {
                   <div className="p-3.5 flex flex-col flex-1">
                     <h3
                       lang="ru"
-                      className="text-sm font-bold leading-snug mb-2 text-foreground group-hover:text-primary transition-colors line-clamp-2"
+                      className="text-sm font-bold leading-snug mb-2 text-foreground group-hover:text-primary transition-colors "
                     >
                       {post.cleanTitle}
                     </h3>
@@ -199,7 +197,7 @@ export default async function LangPostPage({ params, searchParams }: Props) {
                     {post.excerpt && (
                       <p
                         lang="ru"
-                        className="text-xs text-muted-foreground leading-relaxed line-clamp-2 mb-3 flex-1"
+                        className="text-xs text-muted-foreground leading-relaxed  mb-3 flex-1"
                       >
                         {post.excerpt}
                       </p>

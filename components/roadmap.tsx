@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionIntro } from "./section-intro";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -77,26 +78,15 @@ export function Roadmap({ t, steps }: RoadmapProps) {
 
   return (
     <div className="roadmap-page relative animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="container mx-auto px-4 pt-5 pb-10 md:pt-8 md:pb-16 max-w-4xl">
-        <Link
-          href={localizeHref("/", lang)}
-          className="inline-flex items-center gap-2 text-sm font-medium tracking-wide text-muted-foreground hover:text-foreground transition-colors mb-4 group no-underline"
-        >
-          <ArrowRight className="h-3.5 w-3.5 rotate-180 transition-transform group-hover:-translate-x-1" />
-          {t.backToHome}
-        </Link>
-
-        <div className="mb-10">
-          <div className="editorial-eyebrow mb-4">
-            <span className="editorial-rule" />
-            {t.badge}
-          </div>
-          <h1 className="max-w-2xl text-4xl sm:text-5xl font-bold leading-[1.02] tracking-tight">
-            {t.heading} {t.headingLine2}
-          </h1>
-          <p className="mt-4 text-base text-muted-foreground max-w-2xl leading-relaxed">
-            {t.description}
-          </p>
+      <SectionIntro
+        lang={lang}
+        title={t.heading + " " + t.headingLine2}
+        description={t.description}
+        number="04"
+        eyebrow={t.badge}
+      />
+      <div className="container py-8">
+        <div className="mb-6">
           {mounted && (
             <div className="flex items-center gap-3 mt-4">
               <div
@@ -134,7 +124,7 @@ export function Roadmap({ t, steps }: RoadmapProps) {
             return (
               <div
                 key={stepKey}
-                className={`relative border-2 transition-all duration-300 ${
+                className={`route-step relative border-2 transition-all duration-300 ${
                   isCompleted
                     ? "border-bauhaus-ochre/20 bg-bauhaus-ochre/[0.02]"
                     : "border-bauhaus-blue/10 bg-transparent"
@@ -158,7 +148,7 @@ export function Roadmap({ t, steps }: RoadmapProps) {
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                       <div className="flex-1 min-w-0">
-                        <h3
+                        <h2
                           className={`text-base font-semibold tracking-wide transition-colors duration-300 ${
                             isCompleted
                               ? "text-muted-foreground line-through"
@@ -166,7 +156,7 @@ export function Roadmap({ t, steps }: RoadmapProps) {
                           }`}
                         >
                           {item.title}
-                        </h3>
+                        </h2>
                         <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
                           {item.description}
                         </p>

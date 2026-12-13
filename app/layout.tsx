@@ -3,9 +3,9 @@ import { cookies } from "next/headers";
 import "./fonts.css";
 import "./globals.css";
 import "./editorial.css";
+import "./sections.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { ScrollToTop } from "@/components/scroll-to-top";
 import { SkipLink } from "@/components/skip-link";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#34244f",
+  themeColor: "#7A1E3A",
 };
 
 export default async function RootLayout({
@@ -87,9 +87,8 @@ export default async function RootLayout({
       <body className="antialiased min-h-screen bg-background flex flex-col">
         <SkipLink />
         <SiteHeader />
-        <main id="main-content" tabIndex={-1} className="flex-1 page-reveal">
+        <main id="main-content" tabIndex={-1} className="flex-1">
           {children}
-          <ScrollToTop />
         </main>
         <SiteFooter />
         <Toaster richColors position="top-right" />

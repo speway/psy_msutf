@@ -1,8 +1,6 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { SectionIntro } from "@/components/section-intro";
 import type { Metadata } from "next";
-import { getTranslations, localizeHref } from "@/lib/i18n";
-import { PsiDecor } from "@/components/psi-decor";
+import { getTranslations } from "@/lib/i18n";
 
 interface Props {
   params: Promise<{ lang: string }>;
@@ -76,65 +74,28 @@ const STANZAS = [
 
 export default async function LangHymnPage({ params }: Props) {
   const { lang } = await params;
-  const lh = (href: string) => localizeHref(href, lang);
-
-  const backLabel =
-    lang === "uz"
-      ? "Bosh sahifaga"
-      : lang === "en"
-        ? "To home page"
-        : "На главную";
   const wordsLabel = lang === "uz" ? "So'z" : lang === "en" ? "Words" : "Слова";
   const musicLabel =
     lang === "uz" ? "Musiqa" : lang === "en" ? "Music" : "Музыка";
 
   return (
     <div className="relative animate-in fade-in duration-700 ">
-      {/* Ψ decor — top-right hero */}
-      <PsiDecor
-        className="absolute top-8 right-[5%] text-8xl sm:text-9xl hidden sm:block"
-        style={{ transform: "rotate(-10deg)" }}
-      />
-      {/* Ψ decor — bottom-left */}
-      <PsiDecor
-        className="absolute bottom-8 left-[5%] text-6xl sm:text-7xl hidden sm:block"
-        style={{ transform: "rotate(18deg)" }}
-      />
-      <article className="container mx-auto px-4 py-12 md:py-20 max-w-2xl relative">
-        <Link
-          href={lh("/")}
-          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-bauhaus-ochre hover:text-bauhaus-blue transition-colors mb-8 group"
-        >
-          <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
-          {backLabel}
-        </Link>
-
-        <div className="mb-6 h-px w-20 bg-bauhaus-ochre/40" />
-
-        <h1 className="text-4xl sm:text-5xl font-serif font-bold leading-snug tracking-normal text-bauhaus-blue mb-2">
-          {lang === "uz" ? "Ballada" : lang === "en" ? "Ballad" : "Баллада"}
-          <br />
-          <span className="italic font-medium text-bauhaus-ochre">
-            ({lang === "uz" ? "Gimn" : lang === "en" ? "Hymn" : "Гимн"})
-          </span>{" "}
-          {lang === "uz"
-            ? "ijtimoiy psixolog"
+      <SectionIntro
+        lang={lang}
+        number="05.6"
+        eyebrow={getTranslations(lang).nav.archive}
+        title={
+          lang === "uz"
+            ? "Ijtimoiy psixolog balladasi (Gimni)"
             : lang === "en"
-              ? "of the Social Psychologist"
-              : "социального психолога"}
-        </h1>
-
-        <div className="flex flex-col gap-1 mt-4 mb-10 pb-8 border-b border-bauhaus-blue/15">
-          <p className="text-xs font-sans font-semibold uppercase tracking-widest text-bauhaus-blue/50">
-            {wordsLabel} —{" "}
-            <span className="text-bauhaus-blue">Г.М. Андреева</span>
-          </p>
-          <p className="text-xs font-sans font-semibold uppercase tracking-widest text-bauhaus-blue/50">
-            {musicLabel} —{" "}
-            <span className="text-bauhaus-blue">Т.Ю. Базаров</span>
-          </p>
-        </div>
-
+              ? "Ballad (Hymn) of the Social Psychologist"
+              : "Баллада (Гимн) социального психолога"
+        }
+        description={
+          wordsLabel + " — Г.М. Андреева · " + musicLabel + " — Т.Ю. Базаров"
+        }
+      />
+      <article lang="ru" className="mx-auto px-5 py-12 max-w-2xl">
         <div className="relative">
           {STANZAS.map((stanza, stanzaIndex) => (
             <div

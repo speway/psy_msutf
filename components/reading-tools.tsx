@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import type { ReactNode, CSSProperties } from "react";
 import { usePreference } from "./use-preference";
 import { BookOpen, Minus, Plus } from "lucide-react";
@@ -37,6 +38,29 @@ export function ReadingTools({
   const [modeValue, setMode] = usePreference("reading-mode", "false");
   const [zoom, setZoom] = usePreference("font-scale", "1");
   const reading = modeValue === "true";
+  const progress = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const bar = progress.current!;
+    const body = bar.closest(".reading-body")!;
+    function update() {
+      const end =
+        body.getBoundingClientRect().bottom +
+        window.scrollY -
+        window.innerHeight;
+      const value = end <= 0 ? 1 : window.scrollY / end;
+      bar.style.transform = "scaleX(" + Math.max(0, Math.min(1, value)) + ")";
+    }
+    const observer = new ResizeObserver(update);
+    observer.observe(body);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
   const percent = Math.round(Number(zoom) * 100);
   const scale = percent >= 90 && percent <= 150 ? percent : 100;
 
@@ -46,6 +70,7 @@ export function ReadingTools({
       style={{ "--font-scale": scale / 100 } as CSSProperties}
     >
       <div className="reading-tools">
+        <div ref={progress} aria-hidden="true" className="reading-progress" />
         <button
           aria-pressed={reading}
           onClick={() => setMode(String(!reading))}

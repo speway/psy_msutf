@@ -20,3 +20,9 @@
   font-weight: 400;
   font-display: swap;
 }
+
+:root {
+  --font-interface: "Onest", Arial, sans-serif;
+  --font-reading: "Sector Serif", Georgia, serif;
+  --font-index: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
