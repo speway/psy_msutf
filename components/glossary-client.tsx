@@ -446,15 +446,15 @@ export function GlossaryClient({
             return (
               <div
                 key={collection.id}
-                className="bauhaus-card bauhaus-card-hover p-4"
+                className="bauhaus-card glossary-collection-card"
               >
                 <button
                   onClick={() => toggleCollectionExpanded(collection.id)}
-                  className="w-full min-w-0 flex items-center justify-between gap-3 text-left"
+                  className="glossary-collection-trigger w-full min-w-0 flex items-center justify-between gap-3 text-left"
                   aria-expanded={isExpanded}
                 >
                   <div className="min-w-0">
-                    <h3 className="text-lg font-bold uppercase tracking-wider text-bauhaus-blue">
+                    <h3 className="text-lg font-bold uppercase tracking-wider">
                       {title}
                     </h3>
                     <p className="text-xs text-muted-foreground mt-0.5">
@@ -474,7 +474,7 @@ export function GlossaryClient({
                   )}
                 </button>
                 {isExpanded && (
-                  <div className="mt-3 pt-3 border-t border-bauhaus-blue/10">
+                  <div className="glossary-collection-body pt-3 border-t border-bauhaus-blue/10">
                     <ul className="space-y-1">
                       {collection.terms.map((termTitle) => {
                         const term = glossaryTerms.find(
