@@ -71,8 +71,7 @@ export default async function LangPostPage({ params, searchParams }: Props) {
   const normalized = normalizePost(post);
   if (!normalized) notFound();
 
-  const { cleanTitle, coverTitle, contentClean, rubric, date, telegramLink } =
-    normalized;
+  const { cleanTitle, contentClean, rubric, date, telegramLink } = normalized;
 
   const t = getTranslations(lang);
   const lh = (href: string) => localizeHref(href, lang);
@@ -89,10 +88,10 @@ export default async function LangPostPage({ params, searchParams }: Props) {
     <div className="relative animate-in fade-in duration-300">
       <BauhausDecor />
 
-      <article className="reading-article mx-auto px-5 py-8 md:py-12">
+      <article className="reading-article mx-auto px-5 pt-4 pb-8 md:pt-8 md:pb-12">
         <Link
           href={lh("/publications") + context}
-          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors mb-6 group min-h-11"
+          className="reading-back inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground group min-h-11"
           aria-label={t.post.backLabel}
         >
           <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
@@ -101,7 +100,7 @@ export default async function LangPostPage({ params, searchParams }: Props) {
 
         <div className="flex flex-wrap items-center gap-3 mb-4">
           {rubric && (
-            <span className="inline-block text-xs font-semibold rounded-md px-2.5 py-0.5 bg-primary/10 text-primary border border-primary/20">
+            <span className="reading-rubric">
               {t.publications.rubrics[rubric] || rubric}
             </span>
           )}
@@ -118,19 +117,9 @@ export default async function LangPostPage({ params, searchParams }: Props) {
           </time>
         </div>
 
-        <h1 className="text-2xl sm:text-4xl md:text-[2.6rem] font-bold leading-[1.2] tracking-tight mb-6 text-foreground">
-          {cleanTitle}
-        </h1>
+        <h1 lang="ru">{cleanTitle}</h1>
 
         <ReadingTools lang={lang}>
-          <div className="reading-cover relative w-full mb-8 aspect-[16/9] rounded-xl overflow-hidden border border-border/80 bg-muted/30 shadow-xs">
-            <BauhausCover
-              cleanTitle={cleanTitle}
-              rubric={rubric}
-              coverTitle={coverTitle}
-            />
-          </div>
-
           <div className="post-content space-y-5" lang="ru">
             {contentClean.split("\n\n").map((block, i) => {
               const lines = block.split("\n").filter((l) => l.trim());
@@ -195,21 +184,23 @@ export default async function LangPostPage({ params, searchParams }: Props) {
                 aria-label={`${t.post.ariaRead}: ${post.cleanTitle}`}
               >
                 <article className="group rounded-xl border border-border/70 bg-card overflow-hidden shadow-xs hover:shadow-md hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300 h-full flex flex-col cursor-pointer">
-                  <div className="relative w-full aspect-[16/10] bg-muted/30">
-                    <BauhausCover
-                      cleanTitle={post.cleanTitle}
-                      rubric={post.rubric}
-                      coverTitle={post.coverTitle}
-                    />
-                  </div>
-
+                  <BauhausCover
+                    rubric={post.rubric}
+                    label={t.publications.rubrics[post.rubric] || post.rubric}
+                  />
                   <div className="p-3.5 flex flex-col flex-1">
-                    <h3 className="text-sm font-bold leading-snug mb-2 text-foreground group-hover:text-primary transition-colors line-clamp-2">
+                    <h3
+                      lang="ru"
+                      className="text-sm font-bold leading-snug mb-2 text-foreground group-hover:text-primary transition-colors line-clamp-2"
+                    >
                       {post.cleanTitle}
                     </h3>
 
                     {post.excerpt && (
-                      <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2 mb-3 flex-1">
+                      <p
+                        lang="ru"
+                        className="text-xs text-muted-foreground leading-relaxed line-clamp-2 mb-3 flex-1"
+                      >
                         {post.excerpt}
                       </p>
                     )}

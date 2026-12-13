@@ -1,6 +1,5 @@
 import { SectionIntro } from "@/components/section-intro";
 import type { Metadata } from "next";
-import { ScrollToTop } from "@/components/scroll-to-top";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
 import { ArchiveBrowser } from "@/components/archive-browser";
 import { getTranslations, localizeHref } from "@/lib/i18n";
@@ -66,7 +65,6 @@ export default async function LangArchivePage({ params }: Props) {
         />
       </AnimateOnScroll>
 
-      <ScrollToTop />
     </div>
   );
 }

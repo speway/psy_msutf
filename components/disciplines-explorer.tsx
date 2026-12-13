@@ -43,7 +43,6 @@ export function DisciplinesExplorer({
   const [query, setQuery] = useState("");
   const [searchAll, setSearchAll] = useState(true);
 
-
   const levelOptions: { value: EducationLevel; label: string }[] = [
     { value: "bachelor", label: t.bachelor },
     { value: "master", label: t.master },
@@ -84,7 +83,7 @@ export function DisciplinesExplorer({
   const hasActiveFilters = query.trim().length > 0;
 
   return (
-    <div className="disciplines-explorer max-w-[1040px] mx-auto space-y-8">
+    <div className="disciplines-explorer max-w-[1040px] mx-auto space-y-5 sm:space-y-7">
       {disciplineNotice && (
         <div className="flex items-start gap-2.5 p-4 border-2 border-border/60 bg-muted/30 text-sm text-muted-foreground">
           <Languages className="h-4 w-4 shrink-0 text-bauhaus-ochre mt-0.5" />
@@ -113,11 +112,15 @@ export function DisciplinesExplorer({
         })}
       </div>
 
-      <div className="flex flex-col items-center gap-3">
+      <div className="flex flex-wrap items-center justify-center gap-3">
         <span className="text-sm font-semibold tracking-wide text-muted-foreground">
           {t.course}:
         </span>
-        <div className="discipline-course-switch flex justify-center gap-2">
+        <div
+          role="group"
+          aria-label={t.course}
+          className="discipline-course-switch flex justify-center gap-2"
+        >
           {courseOptions.map((c) => {
             const isSelected = course === c && !(hasActiveFilters && searchAll);
             return (
@@ -126,7 +129,7 @@ export function DisciplinesExplorer({
                 aria-label={`${t.course} ${c}`}
                 onClick={() => {
                   setCourse(c);
-                  setSearchAll(!hasActiveFilters);
+                  if (hasActiveFilters) setSearchAll(false);
                 }}
                 aria-pressed={isSelected}
                 className="min-w-0 px-6 py-2 text-sm font-semibold tracking-wide border-2 min-h-12 rounded-md transition-colors"
@@ -143,7 +146,6 @@ export function DisciplinesExplorer({
           value={query}
           onChange={(value) => {
             setQuery(value);
-            if (!value.trim()) setSearchAll(true);
           }}
           label={t.searchLabel}
           placeholder={t.searchPlaceholder}
@@ -153,15 +155,12 @@ export function DisciplinesExplorer({
           <span className="relative inline-flex size-11 shrink-0 items-center justify-center -ml-2">
             <input
               type="checkbox"
-              className="peer relative z-10 size-11 cursor-pointer opacity-0"
+              className="peer absolute inset-0 z-10 size-11 cursor-pointer opacity-0"
               checked={searchAll}
               onChange={(event) => setSearchAll(event.target.checked)}
             />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none flex size-5 items-center justify-center rounded border-2 border-border bg-card text-primary-foreground transition-colors peer-checked:border-primary peer-checked:bg-primary peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--focus)]"
-            >
-              {searchAll && <Check className="size-3.5 stroke-[3]" />}
+            <span aria-hidden="true" className="course-checkbox">
+              {searchAll && <Check className="size-4 stroke-[3]" />}
             </span>
           </span>
           {allCourses}
@@ -233,7 +232,9 @@ export function DisciplinesExplorer({
                     {t.course} {year}
                   </span>
                 )}
-                <span className="break-words">{subject}</span>
+                <span lang="ru" className="break-words">
+                  {subject}
+                </span>
               </li>
             ))}
           </ul>

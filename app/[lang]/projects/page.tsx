@@ -9,7 +9,6 @@ import {
   Beaker,
 } from "lucide-react";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
-import { ScrollToTop } from "@/components/scroll-to-top";
 import { projectsPage } from "@/data";
 import { getTranslations } from "@/lib/i18n";
 
@@ -109,7 +108,6 @@ export default async function LangProjectsPage({ params }: Props) {
         </div>
       </AnimateOnScroll>
 
-      <ScrollToTop />
     </div>
   );
 }

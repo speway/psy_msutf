@@ -19,7 +19,10 @@ export function ScrollToTop() {
   if (!visible) return null;
   return (
     <button
-      onClick={() => window.scrollTo({ top: 0 })}
+      onClick={() => {
+        document.getElementById("main-content")?.focus({ preventScroll: true });
+        window.scrollTo({ top: 0 });
+      }}
       className="fixed bottom-6 right-6 z-30 flex size-12 items-center justify-center border-2 border-primary bg-background text-primary hover:bg-primary hover:text-primary-foreground"
       aria-label={
         lang === "en" ? "Back to top" : lang === "uz" ? "Yuqoriga" : "Наверх"

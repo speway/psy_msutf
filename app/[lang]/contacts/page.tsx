@@ -1,7 +1,6 @@
 import { SectionIntro } from "@/components/section-intro";
 import type { Metadata } from "next";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
-import { ScrollToTop } from "@/components/scroll-to-top";
 import { ContactCard } from "@/components/contact-card";
 import { ExtraContactsSection } from "@/components/extra-contacts-section";
 import { mainContacts } from "@/data";
@@ -75,7 +74,6 @@ export default async function LangContactsPage({ params }: Props) {
         </div>
       </AnimateOnScroll>
 
-      <ScrollToTop />
     </div>
   );
 }

@@ -45,12 +45,16 @@ export function ReadingTools({
       className={reading ? "reading-body reading-mode" : "reading-body"}
       style={{ "--font-scale": scale / 100 } as CSSProperties}
     >
-      <div className="reading-tools flex flex-wrap items-center justify-between gap-2">
-        <button aria-pressed={reading} onClick={() => setMode(String(!reading))}>
+      <div className="reading-tools">
+        <button
+          aria-pressed={reading}
+          onClick={() => setMode(String(!reading))}
+        >
           <BookOpen size={18} aria-hidden="true" /> {mode}
         </button>
-        <div className="flex gap-1 items-center">
+        <div className="reading-scale">
           <button
+            title={smaller}
             aria-label={smaller}
             disabled={scale <= 90}
             onClick={() => setZoom(String(Math.max(90, scale - 10) / 100))}
@@ -58,12 +62,14 @@ export function ReadingTools({
             <Minus size={16} />
           </button>
           <button
+            title={reset}
             aria-label={`${reset} · ${scale}%`}
             onClick={() => setZoom("1")}
           >
             <span aria-live="polite">{scale}%</span>
           </button>
           <button
+            title={larger}
             aria-label={larger}
             disabled={scale >= 150}
             onClick={() => setZoom(String(Math.min(150, scale + 10) / 100))}

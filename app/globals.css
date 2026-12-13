@@ -2592,19 +2592,14 @@
   }
 }
 
+/* A transform on main would anchor fixed controls to the document. */
 @keyframes page-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .page-reveal {
-  animation: page-reveal 420ms ease-out both;
+  animation: page-reveal 320ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2864,14 +2859,9 @@
   transform: translateY(-3px);
 }
 
-#main-content input,
-#main-content select,
-#main-content textarea {
-  border-width: 1px !important;
-  border-color: var(--psy-line-strong) !important;
-  border-radius: 13px !important;
-  background: color-mix(in srgb, var(--card) 92%, transparent) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+#main-content :is(input:not([type="checkbox"]), select, textarea) {
+  border: 1px solid var(--input);
+  background: var(--card);
 }
 
 #main-content button[class*="border"],

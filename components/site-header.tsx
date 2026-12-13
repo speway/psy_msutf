@@ -43,6 +43,10 @@ export function SiteHeader() {
     if (!isMobileMenuOpen) return;
     const menu = menuRef.current!;
     const burger = burgerRef.current!;
+    const background = document.querySelectorAll<HTMLElement>("main, footer");
+    background.forEach((area) => {
+      area.inert = true;
+    });
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     menu.querySelector("a")?.focus({ preventScroll: true });
@@ -71,6 +75,9 @@ export function SiteHeader() {
     document.addEventListener("keydown", onKey);
     window.addEventListener("popstate", closeMobileMenu);
     return () => {
+      background.forEach((area) => {
+        area.inert = false;
+      });
       document.body.style.overflow = previousOverflow;
       desktop.removeEventListener("change", closeMobileMenu);
       document.removeEventListener("keydown", onKey);
@@ -96,6 +103,9 @@ export function SiteHeader() {
           <Link
             href={localizeHref("/", lang)}
             onClick={closeMobileMenu}
+            aria-current={
+              pathname === localizeHref("/", lang) ? "page" : undefined
+            }
             className="brand-lockup flex min-w-0 items-center gap-3 shrink no-underline"
           >
             <div className="brand-mark" aria-hidden="true">
@@ -161,9 +171,9 @@ export function SiteHeader() {
               aria-expanded={isMobileMenuOpen}
               aria-controls={isMobileMenuOpen ? "mobile-menu" : undefined}
             >
-              <div className="relative h-4 w-4">
+              <div className="relative size-5">
                 <Menu
-                  className={`absolute inset-0 h-4 w-4 transition-all duration-300 motion-reduce:transition-none ${
+                  className={`absolute inset-0 size-5 transition-all duration-300 motion-reduce:transition-none ${
                     isMobileMenuOpen
                       ? "opacity-0 rotate-90 scale-75"
                       : "opacity-100 rotate-0 scale-100"
@@ -171,7 +181,7 @@ export function SiteHeader() {
                   aria-hidden="true"
                 />
                 <X
-                  className={`absolute inset-0 h-4 w-4 transition-all duration-300 motion-reduce:transition-none ${
+                  className={`absolute inset-0 size-5 transition-all duration-300 motion-reduce:transition-none ${
                     isMobileMenuOpen
                       ? "opacity-100 rotate-0 scale-100"
                       : "opacity-0 -rotate-90 scale-75"
@@ -199,7 +209,7 @@ export function SiteHeader() {
             aria-label={t.nav.menu}
             className="site-mobile-menu fixed left-0 right-0 top-[72px] z-[999] max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain xl:hidden"
           >
-            <div className="px-4 py-4 flex flex-col gap-1">
+            <div className="drawer-links">
               {NAV_ITEMS.map((link) => (
                 <Link
                   key={link.label}
@@ -216,8 +226,8 @@ export function SiteHeader() {
                 </Link>
               ))}
             </div>
-            <div className="px-4 pb-6 border-t-2 border-border/50">
-              <div className="pt-4 flex flex-col gap-3">
+            <div className="drawer-controls">
+              <div className="flex flex-col gap-3">
                 <div className="flex items-center gap-2">
                   <LanguageSwitcher compact onClose={closeMobileMenu} />
                 </div>

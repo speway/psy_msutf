@@ -12,7 +12,6 @@ import {
 import { getSitePosts } from "@/lib/post-source";
 import { normalizePosts } from "@/lib/normalize";
 import { PsychologyMap } from "@/components/psychology-map";
-import { ScrollToTop } from "@/components/scroll-to-top";
 import { getTranslations, localizeHref } from "@/lib/i18n";
 import { glossaryTerms } from "@/data/glossary";
 import { homeEditorial } from "@/data/home-editorial";
@@ -304,7 +303,6 @@ export default async function LangHomePage({ params }: Props) {
           </div>
         </div>
       </section>
-      <ScrollToTop />
     </div>
   );
 }

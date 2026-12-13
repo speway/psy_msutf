@@ -2,7 +2,6 @@ import { glossaryTerms } from "@/data/glossary";
 import { SectionIntro } from "@/components/section-intro";
 import type { Metadata } from "next";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
-import { ScrollToTop } from "@/components/scroll-to-top";
 import { GlossaryClient } from "@/components/glossary-client";
 import { InternalLinkCard } from "@/components/internal-link-card";
 import { SiteNotice } from "@/components/site-notice";
@@ -102,7 +101,6 @@ export default async function LangGlossaryPage({ params }: Props) {
         </div>
       </section>
 
-      <ScrollToTop />
     </div>
   );
 }

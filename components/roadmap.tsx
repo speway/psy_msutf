@@ -77,17 +77,18 @@ export function Roadmap({ t, steps }: RoadmapProps) {
 
   return (
     <div className="roadmap-page relative animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="container mx-auto px-4 py-10 md:py-16 max-w-4xl">
+      <div className="container mx-auto px-4 pt-5 pb-10 md:pt-8 md:pb-16 max-w-4xl">
         <Link
           href={localizeHref("/", lang)}
-          className="inline-flex items-center gap-2 text-sm font-medium tracking-wide text-muted-foreground hover:text-foreground transition-colors mb-8 group no-underline"
+          className="inline-flex items-center gap-2 text-sm font-medium tracking-wide text-muted-foreground hover:text-foreground transition-colors mb-4 group no-underline"
         >
           <ArrowRight className="h-3.5 w-3.5 rotate-180 transition-transform group-hover:-translate-x-1" />
           {t.backToHome}
         </Link>
 
         <div className="mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 mb-4 text-xs font-bold uppercase tracking-wider border-2 border-bauhaus-blue/30 text-bauhaus-blue bg-bauhaus-blue/5">
+          <div className="editorial-eyebrow mb-4">
+            <span className="editorial-rule" />
             {t.badge}
           </div>
           <h1 className="max-w-2xl text-4xl sm:text-5xl font-bold leading-[1.02] tracking-tight">
@@ -98,7 +99,13 @@ export function Roadmap({ t, steps }: RoadmapProps) {
           </p>
           {mounted && (
             <div className="flex items-center gap-3 mt-4">
-              <div className="h-2 flex-1 max-w-xs bg-bauhaus-blue/10 rounded-full overflow-hidden">
+              <div
+                role="progressbar"
+                aria-label={t.badge}
+                aria-valuenow={doneCount}
+                aria-valuemax={stepList.length}
+                className="h-2 flex-1 max-w-xs bg-bauhaus-blue/10 rounded-full overflow-hidden"
+              >
                 <div
                   className="h-full bg-bauhaus-ochre transition-all duration-500"
                   style={{
@@ -168,6 +175,7 @@ export function Roadmap({ t, steps }: RoadmapProps) {
                         <button
                           type="button"
                           onClick={() => toggleStep(stepKey)}
+                          aria-pressed={isCompleted}
                           className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold tracking-wide border transition-colors rounded-sm min-h-[44px] ${
                             isCompleted
                               ? "border-bauhaus-ochre/40 text-bauhaus-ochre bg-bauhaus-ochre/5 hover:bg-bauhaus-ochre/10"
@@ -180,7 +188,8 @@ export function Roadmap({ t, steps }: RoadmapProps) {
                           type="button"
                           onClick={() => toggleExpanded(stepKey)}
                           className="sm:hidden inline-flex items-center justify-center w-11 h-11 shrink-0 border border-border/60 rounded text-muted-foreground hover:text-foreground transition-colors"
-                          aria-label="Подробнее"
+                          aria-expanded={isExpanded}
+                          aria-label={item.title}
                         >
                           <ChevronDown
                             className={`h-4 w-4 transition-transform duration-200 ${
@@ -276,8 +285,11 @@ export function Roadmap({ t, steps }: RoadmapProps) {
               {t.completed}
             </h2>
             <p className="text-xs text-muted-foreground mt-2 max-w-sm mx-auto leading-relaxed">
-              Вы отметили все семь шагов на пути студента в науку. Продолжайте
-              исследовать и открывать новое!
+              {lang === "en"
+                ? "You have completed all seven steps. Keep exploring!"
+                : lang === "uz"
+                  ? "Siz barcha yetti bosqichni yakunladingiz. Izlanishda davom eting!"
+                  : "Вы отметили все семь шагов на пути студента в науку. Продолжайте исследовать и открывать новое!"}
             </p>
           </div>
         )}

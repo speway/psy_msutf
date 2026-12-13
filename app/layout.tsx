@@ -5,6 +5,7 @@ import "./globals.css";
 import "./editorial.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { ScrollToTop } from "@/components/scroll-to-top";
 import { SkipLink } from "@/components/skip-link";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -70,20 +71,6 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <link
-          rel="preload"
-          href="/fonts/onest/onest.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          href="/fonts/lora/lora-italic.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
         <script
           dangerouslySetInnerHTML={{
             __html:
@@ -102,6 +89,7 @@ export default async function RootLayout({
         <SiteHeader />
         <main id="main-content" tabIndex={-1} className="flex-1 page-reveal">
           {children}
+          <ScrollToTop />
         </main>
         <SiteFooter />
         <Toaster richColors position="top-right" />

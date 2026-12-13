@@ -21,7 +21,7 @@ export function ContactCard({
   const hasExtraContacts = !!(extraContacts && extraContacts.length > 0);
 
   return (
-    <div className="bauhaus-card bauhaus-card-hover p-6 sm:p-8">
+    <div className="contact-card bauhaus-card p-6 sm:p-8">
       {contact.title && (
         <h3 className="text-lg font-bold uppercase tracking-wider text-bauhaus-blue mb-3">
           {contact.title}

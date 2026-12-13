@@ -2,7 +2,6 @@ import { SectionIntro } from "@/components/section-intro";
 import type { Metadata } from "next";
 import { GraduationCap, Users, UserRound, UserRoundSearch } from "lucide-react";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
-import { ScrollToTop } from "@/components/scroll-to-top";
 import { peoplePage } from "@/data";
 import { getTranslations } from "@/lib/i18n";
 
@@ -157,7 +156,6 @@ export default async function LangPeoplePage({ params }: Props) {
         </div>
       </AnimateOnScroll>
 
-      <ScrollToTop />
     </div>
   );
 }

@@ -153,7 +153,7 @@ export function GlossaryClient({
     <div className="glossary-interface">
       {/* Term of the day banner */}
       {showTermOfDay && (
-        <div className="max-w-[720px] mx-auto mb-8 border-2 border-bauhaus-ochre/30 bg-bauhaus-ochre/[0.03] p-4 sm:p-5 relative">
+        <div className="term-feature relative">
           <button
             onClick={() => {
               setShowTermOfDay(false);
@@ -165,7 +165,7 @@ export function GlossaryClient({
             <X size={18} aria-hidden="true" />
           </button>
           <div className="flex items-start gap-3">
-            <div className="hidden sm:flex items-center justify-center w-8 h-8 rounded-full border-2 border-bauhaus-ochre/30 shrink-0 mt-0.5">
+            <div className="term-icon hidden sm:flex">
               <Sparkles className="h-3.5 w-3.5 text-bauhaus-ochre" />
             </div>
             <div className="min-w-0">
@@ -174,10 +174,9 @@ export function GlossaryClient({
                   {t.termOfDay}
                 </span>
               </div>
-              <h3 className="text-xl font-semibold tracking-tight text-bauhaus-blue">
+              <h2 lang="ru" className="term-title">
                 {termOfDay.title}
-              </h3>
-              <div className="h-px w-8 bg-bauhaus-ochre/30 my-2" />
+              </h2>
               <p className="text-[15px] text-muted-foreground leading-relaxed">
                 {termOfDay.shortDefinition}
               </p>
@@ -187,7 +186,7 @@ export function GlossaryClient({
       )}
 
       {/* Search - full width, 16px font */}
-      <div className="mx-auto mb-6">
+      <div className="mx-auto mb-4">
         <SearchField
           id={searchId}
           value={query}
@@ -343,14 +342,11 @@ export function GlossaryClient({
           )}
           <div className="space-y-3">
             {displayTerms.map((item) => (
-              <div
-                key={item.title}
-                className="bauhaus-card p-4 sm:p-5"
-              >
+              <div key={item.title} className="bauhaus-card p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-3">
-                  <h3 className="text-xl font-semibold tracking-tight text-bauhaus-blue">
+                  <h2 lang="ru" className="term-title">
                     {query ? highlightText(item.title, query) : item.title}
-                  </h3>
+                  </h2>
                 </div>
                 <div className="h-px w-10 bg-bauhaus-blue/15 my-2" />
                 <p className="text-[15px] text-muted-foreground leading-relaxed">

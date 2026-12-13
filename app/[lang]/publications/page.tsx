@@ -46,8 +46,13 @@ export default async function LangPublicationsPage({ params }: Props) {
     lang === "uz" ? "uz-UZ" : lang === "en" ? "en-US" : "ru-RU",
     { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }
   );
-  const feed = sortedPosts.map(({ id, cleanTitle, excerpt, date, rubric, coverTitle }) => ({
-    id, cleanTitle, excerpt, date, rubric, coverTitle, dateLabel: formatter.format(new Date(date)),
+  const feed = sortedPosts.map(({ id, cleanTitle, excerpt, date, rubric }) => ({
+    id,
+    cleanTitle,
+    excerpt,
+    date,
+    rubric,
+    dateLabel: formatter.format(new Date(date)),
   }));
 
   return (

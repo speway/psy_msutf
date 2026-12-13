@@ -12,7 +12,10 @@ import type { NormalizedPost } from "@/lib/normalize";
 import { X, List, LayoutGrid } from "lucide-react";
 import { getTranslations } from "@/lib/i18n";
 
-type FeedPost = Pick<NormalizedPost, "id" | "cleanTitle" | "excerpt" | "date" | "rubric" | "coverTitle"> & {dateLabel: string};
+type FeedPost = Pick<
+  NormalizedPost,
+  "id" | "cleanTitle" | "excerpt" | "date" | "rubric"
+> & { dateLabel: string };
 
 interface PostFeedProps {
   posts: FeedPost[];
@@ -45,9 +48,12 @@ function PostFeedInner({ posts, lang = "ru" }: PostFeedProps) {
 
   useEffect(() => {
     const row = tabs.current;
-    const selected = row?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    const selected = row?.querySelector<HTMLButtonElement>(
+      '[aria-pressed="true"]'
+    );
     if (!row || !selected) return;
-    const offset = selected.getBoundingClientRect().left - row.getBoundingClientRect().left;
+    const offset =
+      selected.getBoundingClientRect().left - row.getBoundingClientRect().left;
     if (offset < 0 || offset + selected.offsetWidth > row.clientWidth) {
       row.scrollLeft += offset;
     }
@@ -82,7 +88,8 @@ function PostFeedInner({ posts, lang = "ru" }: PostFeedProps) {
     clearTimeout(timer.current);
     const url = pathname + queryString(value, activeRubric);
     timer.current = setTimeout(() => {
-      if (location.pathname === pathname) router.replace(url, { scroll: false });
+      if (location.pathname === pathname)
+        router.replace(url, { scroll: false });
     }, 250);
   }
 
@@ -102,10 +109,17 @@ function PostFeedInner({ posts, lang = "ru" }: PostFeedProps) {
   if (searchQuery) filters.set("q", searchQuery);
   if (activeRubric) filters.set("rubric", activeRubric);
   const context = filters.size ? `?${filters}` : "";
-  const rubrics = useMemo(() => RUBRICS.map((name) => ({
-    rubric: name === "Все" ? "" : name,
-    count: name === "Все" ? posts.length : posts.filter(post => post.rubric === name).length,
-  })), [posts]);
+  const rubrics = useMemo(
+    () =>
+      RUBRICS.map((name) => ({
+        rubric: name === "Все" ? "" : name,
+        count:
+          name === "Все"
+            ? posts.length
+            : posts.filter((post) => post.rubric === name).length,
+      })),
+    [posts]
+  );
 
   return (
     <>
@@ -129,7 +143,6 @@ function PostFeedInner({ posts, lang = "ru" }: PostFeedProps) {
           aria-label={
             compactView ? t.publications.normalView : t.publications.compactView
           }
-          
         >
           {compactView ? (
             <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
@@ -145,14 +158,19 @@ function PostFeedInner({ posts, lang = "ru" }: PostFeedProps) {
       </div>
 
       <div
-        className="post-feed-tabs sticky top-[72px] z-20 bg-background/95 backdrop-blur-md -mx-4 px-4 py-3 border-b border-border/60 mb-6"
+        className="post-feed-tabs sticky top-[72px] z-20 bg-background -mx-4 px-4 py-3 border-b border-border/60 mb-6"
         role="group"
         aria-label={t.publications.rubric}
       >
         <div className="relative">
-          <div ref={tabs} className="flex gap-2 overflow-x-auto md:flex-wrap md:overflow-visible snap-x py-1 scrollbar-none">
+          <div
+            ref={tabs}
+            className="flex gap-2 overflow-x-auto md:flex-wrap md:overflow-visible snap-x py-1"
+          >
             {rubrics.map(({ rubric, count }) => {
-              const label = rubric ? t.publications.rubrics[rubric] || rubric : t.publications.all;
+              const label = rubric
+                ? t.publications.rubrics[rubric] || rubric
+                : t.publications.all;
               return (
                 <button
                   key={rubric}
@@ -265,27 +283,23 @@ function PostCard({ post, index, context, t, lang }: PostCardProps) {
         aria-label={`${t.post.ariaRead}: ${post.cleanTitle}`}
       >
         <article className="group rounded-xl border border-border/80 bg-card overflow-hidden shadow-xs hover:shadow-md hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-300 h-full flex flex-col cursor-pointer relative active:scale-[0.99]">
-          <div className="relative w-full aspect-video md:aspect-[16/10] bg-muted/40 overflow-hidden">
-            <BauhausCover
-              cleanTitle={post.cleanTitle}
-              rubric={post.rubric}
-              coverTitle={post.coverTitle}
-            />
-          </div>
-
+          <BauhausCover
+            rubric={post.rubric}
+            label={t.publications.rubrics[post.rubric] || post.rubric}
+          />
           <div className="p-4 sm:p-5 flex flex-col flex-1">
-            {post.rubric && (
-              <span className="post-rubric inline-block px-2.5 py-0.5 text-xs font-semibold rounded-md border mb-2.5 self-start">
-                {t.publications.rubrics[post.rubric] || post.rubric}
-              </span>
-            )}
-
-            <h3 className="text-base sm:text-lg font-bold leading-snug mb-2 text-foreground group-hover:text-primary transition-colors duration-200">
+            <h3
+              lang="ru"
+              className="text-base sm:text-lg font-bold leading-snug mb-2 text-foreground group-hover:text-primary transition-colors duration-200"
+            >
               {post.cleanTitle}
             </h3>
 
             {post.excerpt && (
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed mb-4 line-clamp-3 flex-1">
+              <p
+                lang="ru"
+                className="text-xs sm:text-sm text-muted-foreground leading-relaxed mb-4 line-clamp-3 flex-1"
+              >
                 {post.excerpt}
               </p>
             )}
@@ -317,7 +331,7 @@ function CompactPostCard({ post, t, lang, context }: CompactPostCardProps) {
   return (
     <Link
       prefetch={context ? false : null}
-        href={`/${lang}/posts/${post.id}${context}`}
+      href={`/${lang}/posts/${post.id}${context}`}
       className="block no-underline"
       aria-label={`${t.post.ariaRead}: ${post.cleanTitle}`}
     >
@@ -327,7 +341,10 @@ function CompactPostCard({ post, t, lang, context }: CompactPostCardProps) {
             {t.publications.rubrics[post.rubric] || post.rubric}
           </span>
         )}
-        <h3 className="text-sm sm:text-base font-semibold leading-snug text-foreground group-hover:text-primary transition-colors line-clamp-1 flex-1 min-w-0">
+        <h3
+          lang="ru"
+          className="text-sm sm:text-base font-semibold leading-snug text-foreground group-hover:text-primary transition-colors line-clamp-1 flex-1 min-w-0"
+        >
           {post.cleanTitle}
         </h3>
         <time

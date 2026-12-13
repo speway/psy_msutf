@@ -1,7 +1,6 @@
 import { SectionIntro } from "@/components/section-intro";
 import type { Metadata } from "next";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
-import { ScrollToTop } from "@/components/scroll-to-top";
 import { DisciplinesExplorer } from "@/components/disciplines-explorer";
 import { getTranslations } from "@/lib/i18n";
 
@@ -79,7 +78,6 @@ export default async function LangDisciplinesPage({ params }: Props) {
         />
       </AnimateOnScroll>
 
-      <ScrollToTop />
     </div>
   );
 }
