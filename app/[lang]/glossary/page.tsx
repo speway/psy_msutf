@@ -10,6 +10,7 @@ import { getTranslations, localizeHref } from "@/lib/i18n";
 export const dynamic = "force-dynamic";
 
 interface Props {
+  searchParams: Promise<{term?: string}>;
   params: Promise<{ lang: string }>;
 }
 
@@ -33,7 +34,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function LangGlossaryPage({ params }: Props) {
+export default async function LangGlossaryPage({ params, searchParams }: Props) {
+  const {term} = await searchParams;
+  const initialTerm = glossaryTerms.find(entry => entry.title === term)?.title ?? '';
   const { lang } = await params;
   const t = getTranslations(lang);
   const lh = (href: string) => localizeHref(href, lang);
@@ -55,7 +58,7 @@ export default async function LangGlossaryPage({ params }: Props) {
         className="container mx-auto px-4 py-8 md:py-12"
         direction="up"
       >
-        <GlossaryClient
+        <GlossaryClient key={initialTerm} initialTerm={initialTerm}
           t={t.glossaryUI}
           termOfDay={
             glossaryTerms[new Date().getUTCDate() % glossaryTerms.length]

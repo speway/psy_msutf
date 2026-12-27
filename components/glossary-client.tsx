@@ -24,6 +24,7 @@ import type { GlossaryTerm } from "@/data/glossary";
 import type { GlossaryUITranslation } from "@/data/i18n";
 
 interface GlossaryClientProps {
+  initialTerm?: string;
   t: GlossaryUITranslation;
   termOfDay: GlossaryTerm;
   clearLabel: string;
@@ -54,15 +55,16 @@ function highlightText(text: string, query: string): React.ReactNode {
 }
 
 export function GlossaryClient({
+  initialTerm = "",
   t,
   termOfDay,
   hideLabel,
   clearLabel,
 }: GlossaryClientProps) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialTerm);
   const [activeLetter, setActiveLetter] = useState<string | null>(null);
   const [activeCategories, setActiveCategories] = useState<string[]>([]);
-  const [showTermOfDay, setShowTermOfDay] = useState(true);
+  const [showTermOfDay, setShowTermOfDay] = useState(!initialTerm);
   const [randomTerm, setRandomTerm] = useState<GlossaryTerm | null>(null);
   const [expandedCollections, setExpandedCollections] = useState<string[]>([]);
   const [sortAlphabetical, setSortAlphabetical] = useState(false);
@@ -127,6 +129,10 @@ export function GlossaryClient({
       );
     }
 
+    if (initialTerm && query === initialTerm) {
+      terms = terms.filter((term) => term.title === initialTerm);
+    }
+
     if (activeLetter) {
       terms = terms.filter((t) => t.title.startsWith(activeLetter));
     }
@@ -142,7 +148,14 @@ export function GlossaryClient({
     }
 
     return terms;
-  }, [query, activeLetter, activeCategories, sortAlphabetical, randomTerm]);
+  }, [
+    initialTerm,
+    query,
+    activeLetter,
+    activeCategories,
+    sortAlphabetical,
+    randomTerm,
+  ]);
 
   const displayTerms = useMemo(
     () => (randomTerm ? filteredTerms : filteredTerms.slice(0, visibleCount)),
@@ -348,7 +361,7 @@ export function GlossaryClient({
 
       {/* Terms cards - single column */}
       {filteredTerms.length > 0 && (
-        <div className="mx-auto">
+        <div id="terms" className="mx-auto">
           {randomTerm && (
             <p className="text-xs font-bold uppercase tracking-widest text-bauhaus-ochre mb-3">
               {t.randomTermLabel}

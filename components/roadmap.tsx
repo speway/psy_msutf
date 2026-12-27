@@ -1,5 +1,7 @@
 "use client";
 
+import { Readiness, Seal } from "./route-trace";
+import { local } from "@/data/schools";
 import { DrawMark } from "@/components/draw-mark";
 import { SectionIntro } from "./section-intro";
 import { useState, useEffect } from "react";
@@ -30,14 +32,23 @@ export function Roadmap({ t, steps }: RoadmapProps) {
   const stepList = steps ?? roadmapStepsRu;
   const [completed, setCompleted] = useState<Set<string>>(new Set());
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [stamp, setStamp] = useState("");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setCompleted(new Set(JSON.parse(raw)));
+        const saved: unknown = JSON.parse(raw);
+        if (Array.isArray(saved))
+          // eslint-disable-next-line react-hooks/set-state-in-effect
+          setCompleted(
+            new Set(
+              saved.filter(
+                (key) => typeof key === "string" && /^0[1-7]$/.test(key)
+              )
+            )
+          );
       }
     } catch {
       /* ignore */
@@ -46,20 +57,19 @@ export function Roadmap({ t, steps }: RoadmapProps) {
   }, []);
 
   const toggleStep = (step: string) => {
-    setCompleted((prev) => {
-      const next = new Set(prev);
-      if (next.has(step)) {
-        next.delete(step);
-      } else {
-        next.add(step);
-      }
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify([...next]));
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
+    setStamp(completed.has(step) ? "" : step);
+    const next = new Set(completed);
+    if (next.has(step)) {
+      next.delete(step);
+    } else {
+      next.add(step);
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...next]));
+    } catch {
+      /* ignore */
+    }
+    setCompleted(next);
   };
 
   const toggleExpanded = (step: string) => {
@@ -77,6 +87,11 @@ export function Roadmap({ t, steps }: RoadmapProps) {
   const allDone = mounted && completed.size === stepList.length;
   const doneCount = mounted ? completed.size : 0;
 
+  const percent = Math.round((doneCount * 100) / stepList.length);
+  const active = stepList.find(
+    (s) => !completed.has(String(s.step).padStart(2, "0"))
+  );
+  const tr = local.bind(null, lang);
   return (
     <div className="roadmap-page relative animate-in fade-in slide-in-from-bottom-4 duration-500">
       <SectionIntro
@@ -106,6 +121,10 @@ export function Roadmap({ t, steps }: RoadmapProps) {
               </div>
               <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {doneCount}/{stepList.length}
+              </span>
+              <Readiness percent={percent} />
+              <span className="sr-only" aria-live="polite">
+                {allDone ? t.completed : t.badge} · {percent}%
               </span>
             </div>
           )}
@@ -152,6 +171,18 @@ export function Roadmap({ t, steps }: RoadmapProps) {
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                       <div className="flex-1 min-w-0">
+                        <div className="trace-status">
+                          {stamp === stepKey && isCompleted && <Seal />}
+                          {isCompleted
+                            ? tr("Пройдено", "Completed", "Bajarildi")
+                            : active === item
+                              ? tr("В работе", "In progress", "Jarayonda")
+                              : tr(
+                                  "Следующий шаг",
+                                  "Next step",
+                                  "Keyingi qadam"
+                                )}
+                        </div>
                         <h2
                           className={`text-base font-semibold tracking-wide transition-colors duration-300 ${
                             isCompleted
@@ -292,6 +323,7 @@ export function Roadmap({ t, steps }: RoadmapProps) {
           <button
             type="button"
             onClick={() => {
+              setStamp("");
               setCompleted(new Set());
               try {
                 localStorage.removeItem(STORAGE_KEY);

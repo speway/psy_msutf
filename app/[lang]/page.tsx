@@ -16,6 +16,7 @@ import { getSitePosts } from "@/lib/post-source";
 import { normalizePosts } from "@/lib/normalize";
 import { PsychologyMap } from "@/components/psychology-map";
 import { getTranslations, localizeHref } from "@/lib/i18n";
+import { mapTitle } from "@/data/schools";
 import { glossaryTerms } from "@/data/glossary";
 import { homeEditorial } from "@/data/home-editorial";
 
@@ -207,6 +208,7 @@ export default async function LangHomePage({ params }: Props) {
             locale={lang}
           />
         </div>
+        <Link href={lh("/disciplines#schools")} className="editorial-text-link my-4">{mapTitle(lang)} <ArrowRight size={18} aria-hidden="true" /></Link>
         <RevealLink href={lh("/roadmap")} className="route-feature">
           <div>
             <h3>

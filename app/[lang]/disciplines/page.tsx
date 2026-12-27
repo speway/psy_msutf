@@ -1,3 +1,5 @@
+import { SchoolsCanvas } from "@/components/schools-canvas";
+import { PerceptionLab } from "@/components/perception-lab";
 import { SectionIntro } from "@/components/section-intro";
 import type { Metadata } from "next";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
@@ -77,6 +79,8 @@ export default async function LangDisciplinesPage({ params }: Props) {
           disciplineNotice={lang === "ru" ? undefined : t.siteNotice.disciplines}
         />
       </AnimateOnScroll>
+      <SchoolsCanvas lang={lang} />
+      <PerceptionLab lang={lang} />
 
     </div>
   );

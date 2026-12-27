@@ -200,13 +200,17 @@ main h2.uppercase {
   font-weight: 500;
 }
 :is(.glossary-interface, .post-feed-tabs, .disciplines-explorer, .reading-tools)
-  button:is([aria-pressed], [aria-expanded]):not(.glossary-collection-trigger):where(:hover),
+  button:is([aria-pressed], [aria-expanded]):not(
+    .glossary-collection-trigger
+  ):where(:hover),
 .glossary-toolbar button:where(:hover) {
   border-color: var(--primary);
   background: var(--secondary);
 }
 :is(.glossary-interface, .post-feed-tabs, .disciplines-explorer, .reading-tools)
-  button:is([aria-pressed="true"], [aria-expanded="true"]):not(.glossary-collection-trigger) {
+  button:is([aria-pressed="true"], [aria-expanded="true"]):not(
+    .glossary-collection-trigger
+  ) {
   background: var(--primary);
   color: var(--primary-foreground);
   border-color: var(--primary);
@@ -644,5 +648,151 @@ body:has(.reading-mode) {
   a[aria-current] {
     outline: 2px solid Highlight;
     outline-offset: -4px;
+  }
+}
+
+/* Interactive figures and research route */
+.study,
+#terms {
+  scroll-margin-top: 110px;
+}
+.study {
+  padding-block: clamp(32px, 5vw, 76px);
+  border-top: 1px solid var(--border);
+}
+.study h2,
+.study h3 {
+  font-family: var(--font-serif, Georgia), serif;
+  line-height: 1.13;
+  font-size: clamp(1.8rem, 4vw, 3.6rem);
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+.study h3 {
+  font-size: clamp(1.5rem, 2.3vw, 2.1rem);
+  margin-top: 0.6rem;
+}
+.study p {
+  max-width: 68ch;
+  line-height: 1.65;
+  margin-bottom: 1rem;
+}
+.study-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 3vw, 52px);
+}
+.study-note {
+  border-inline-start: 3px solid var(--primary);
+  padding-inline-start: clamp(15px, 2vw, 32px);
+  min-width: 0;
+}
+.study-note strong,
+.study-note span {
+  color: var(--primary);
+}
+.study-note p {
+  margin-top: 0.8rem;
+}
+.study-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0;
+}
+.study-tools button,
+.trace-status {
+  padding: 8px 16px;
+  border: 1px solid var(--input);
+  border-radius: 999px;
+  font-size: 0.94rem;
+  color: var(--foreground);
+  background: var(--card);
+}
+.study-tools button[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+.study-tools button:enabled:hover,
+.roadmap-page .route-step button:enabled:hover {
+  background: var(--foreground);
+  color: var(--background);
+}
+.study-note input {
+  display: block;
+  width: 100%;
+  accent-color: var(--primary);
+}
+.school-map {
+  overflow: clip;
+  min-width: 0;
+  cursor: grab;
+  height: 400px;
+}
+.school-map:active {
+  cursor: grabbing;
+}
+.lab-scene {
+  aspect-ratio: 600/320;
+  background: var(--secondary);
+}
+.lab-scene.inverse {
+  background: var(--foreground);
+}
+.lab-scene svg {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 600/320;
+}
+.trace-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 2px 12px;
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+  color: var(--primary);
+  border-color: currentColor;
+}
+.route-step:has([aria-pressed="true"]) .trace-status {
+  color: var(--accent);
+}
+.sector-seal {
+  width: 26px;
+  height: 26px;
+}
+.sector-seal:empty {
+  display: none;
+}
+.sector-seal path {
+  stroke: currentColor;
+}
+main button,
+main input[type="range"],
+main .route-step a,
+main .practice-link {
+  min-height: 44px;
+}
+main .route-step a {
+  display: inline-flex;
+  align-items: center;
+}
+main :is(a, button, input, select, summary):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--background);
+}
+main .editorial-text-link:hover {
+  color: var(--primary);
+  text-decoration-thickness: 2px;
+}
+@media (max-width: 860px) {
+  .study-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
