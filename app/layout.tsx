@@ -1,3 +1,4 @@
+import { MotionShell } from "@/components/motion-shell";
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import "./fonts.css";
@@ -85,13 +86,15 @@ export default async function RootLayout({
         />
       </head>
       <body className="antialiased min-h-screen bg-background flex flex-col">
-        <SkipLink />
-        <SiteHeader />
-        <main id="main-content" tabIndex={-1} className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
-        <Toaster richColors position="top-right" />
+        <MotionShell>
+          <SkipLink />
+          <SiteHeader />
+          <main id="main-content" tabIndex={-1} className="flex-1">
+            {children}
+          </main>
+          <SiteFooter />
+          <Toaster richColors position="top-right" />
+        </MotionShell>
       </body>
     </html>
   );

@@ -1,6 +1,6 @@
 import { SectionIntro } from "@/components/section-intro";
 import type { Metadata } from "next";
-import { AnimateOnScroll } from "@/components/animate-on-scroll";
+
 import { ArchiveBrowser } from "@/components/archive-browser";
 import { getTranslations, localizeHref } from "@/lib/i18n";
 export const dynamic = "force-dynamic";
@@ -43,7 +43,7 @@ export default async function LangArchivePage({ params }: Props) {
   ];
 
   return (
-    <div className="page-archive relative animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="page-archive relative">
       <SectionIntro
         title={t.archive.title}
         description={t.archive.desc}
@@ -52,19 +52,14 @@ export default async function LangArchivePage({ params }: Props) {
         lang={lang}
       />
 
-      <AnimateOnScroll
-        as="section"
-        className="container mx-auto px-4 py-8 md:py-12"
-        direction="up"
-      >
+      <section className="container mx-auto px-4 py-8 md:py-12">
         <ArchiveBrowser
           items={t.archive.items}
           hrefs={ARCHIVE_ITEM_HREFS}
           label={t.archive.label}
           lang={lang}
         />
-      </AnimateOnScroll>
-
+      </section>
     </div>
   );
 }

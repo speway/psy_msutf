@@ -1,3 +1,4 @@
+import { DrawMark } from "@/components/draw-mark";
 import Link from "next/link";
 import { ArrowUpLeft } from "lucide-react";
 import { getTranslations, localizeHref } from "@/lib/i18n";
@@ -35,7 +36,7 @@ export function SectionIntro({
             {description && <p>{description}</p>}
           </div>
           <span className="section-intro-index" aria-hidden="true">
-            <svg viewBox="0 0 300 180" fill="none" stroke="currentColor">
+            <DrawMark viewBox="0 0 300 180">
               {Array.from({ length: 15 }, (_, i) => (
                 <ellipse
                   key={i}
@@ -46,7 +47,7 @@ export function SectionIntro({
                   transform={`rotate(${i * 4 - 28} 150 90)`}
                 />
               ))}
-            </svg>
+            </DrawMark>
             <b>{number}</b>
           </span>
         </div>

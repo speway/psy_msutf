@@ -234,19 +234,22 @@
   font-size: 0.875rem;
   font-weight: 500;
 }
-.nav-link::after {
+.nav-indicator,
+.nav-link:not([aria-current])::after {
   content: "";
   position: absolute;
   inset: auto 10% -12px;
   height: 3px;
   background: var(--primary);
+}
+.nav-link:not([aria-current])::after {
   transform: scaleX(0);
   transition: transform 0.2s;
 }
 .nav-link:is(:hover, [aria-current]) {
   color: var(--primary);
 }
-.nav-link:is(:hover, [aria-current])::after {
+.nav-link:not([aria-current]):hover::after {
   transform: scaleX(1);
 }
 .dropdown-trigger,
@@ -298,6 +301,7 @@
   background: #100b1480;
 }
 .site-mobile-menu {
+  animation: none;
   left: auto;
   width: min(100%, 430px);
   padding: 12px 18px 24px;

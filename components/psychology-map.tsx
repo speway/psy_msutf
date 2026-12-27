@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { RevealLink } from "@/components/motion-shell";
 import {
   ArrowUpRight,
   BookOpen,
@@ -35,7 +35,8 @@ export function PsychologyMap({
       {nodes.map((node, index) => {
         const Icon = icons[index] ?? BookOpen;
         return (
-          <Link
+          <RevealLink
+            index={index}
             href={localizeHref(node.href, locale)}
             className="knowledge-entry"
             key={node.href}
@@ -49,7 +50,7 @@ export function PsychologyMap({
               <span>{node.desc}</span>
             </span>
             <ArrowUpRight className="knowledge-arrow" aria-hidden="true" />
-          </Link>
+          </RevealLink>
         );
       })}
     </nav>

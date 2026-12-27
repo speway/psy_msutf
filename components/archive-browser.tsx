@@ -80,8 +80,9 @@ export function ArchiveBrowser({
       </div>
 
       <div className="archive-directory">
-        {sortedItems.map(({ item, index }) => (
+        {sortedItems.map(({ item, index }, position) => (
           <InternalLinkCard
+            index={position}
             key={item.title}
             href={hrefs[index]}
             title={item.title}

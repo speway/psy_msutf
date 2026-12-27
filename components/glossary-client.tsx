@@ -1,5 +1,7 @@
 "use client";
 
+import { AnimatePresence } from "motion/react";
+import { CollectionPanel } from "./motion-shell";
 import { SearchField } from "./search-field";
 import { useState, useMemo, useCallback, useId } from "react";
 import {
@@ -473,39 +475,43 @@ export function GlossaryClient({
                     />
                   )}
                 </button>
-                {isExpanded && (
-                  <div className="glossary-collection-body pt-3 border-t border-bauhaus-blue/10">
-                    <ul className="space-y-1">
-                      {collection.terms.map((termTitle) => {
-                        const term = glossaryTerms.find(
-                          (t) => t.title === termTitle
-                        );
-                        return (
-                          <li key={termTitle}>
-                            <button
-                              onClick={() => {
-                                setQuery(termTitle);
-                                setActiveLetter(null);
-                                setActiveCategories([]);
-                                setRandomTerm(null);
-                                setVisibleCount(ITEMS_PER_PAGE);
-                                document.getElementById(searchId)?.focus();
-                              }}
-                              className="text-sm text-left text-muted-foreground hover:text-bauhaus-blue no-underline transition-colors"
-                            >
-                              {termTitle}
-                            </button>
-                            {term && (
-                              <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
-                                {term.shortDefinition}
-                              </p>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                )}
+                <AnimatePresence initial={false}>
+                  {isExpanded && (
+                    <CollectionPanel>
+                      <div className="glossary-collection-body pt-3 border-t border-bauhaus-blue/10">
+                        <ul className="space-y-1">
+                          {collection.terms.map((termTitle) => {
+                            const term = glossaryTerms.find(
+                              (t) => t.title === termTitle
+                            );
+                            return (
+                              <li key={termTitle}>
+                                <button
+                                  onClick={() => {
+                                    setQuery(termTitle);
+                                    setActiveLetter(null);
+                                    setActiveCategories([]);
+                                    setRandomTerm(null);
+                                    setVisibleCount(ITEMS_PER_PAGE);
+                                    document.getElementById(searchId)?.focus();
+                                  }}
+                                  className="text-sm text-left text-muted-foreground hover:text-bauhaus-blue no-underline transition-colors"
+                                >
+                                  {termTitle}
+                                </button>
+                                {term && (
+                                  <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
+                                    {term.shortDefinition}
+                                  </p>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    </CollectionPanel>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}

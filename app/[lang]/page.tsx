@@ -1,3 +1,5 @@
+import { DrawMark } from "@/components/draw-mark";
+import { RevealLink } from "@/components/motion-shell";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -121,6 +123,12 @@ export default async function LangHomePage({ params }: Props) {
             />
           </div>
           <span className="psi-seal" aria-hidden="true">
+            <DrawMark
+              className="absolute inset-0 size-full opacity-85"
+              viewBox="0 0 100 100"
+            >
+              <circle cx="50" cy="50" r="43.5" />
+            </DrawMark>
             Ψ
           </span>
           <figcaption>
@@ -137,7 +145,7 @@ export default async function LangHomePage({ params }: Props) {
           <h2>{labHeading}</h2>
         </div>
         <div className="practice-grid">
-          {tools.map(({ title, href, tag, desc, kind }) => {
+          {tools.map(({ title, href, tag, desc, kind }, index) => {
             const Icon =
               kind === "exams"
                 ? GraduationCap
@@ -145,7 +153,9 @@ export default async function LangHomePage({ params }: Props) {
                   ? DraftingCompass
                   : null;
             return (
-              <a
+              <RevealLink
+                external
+                index={index}
                 key={href}
                 className={Icon ? "practice-link" : "practice-card"}
                 href={href}
@@ -169,7 +179,7 @@ export default async function LangHomePage({ params }: Props) {
                   </>
                 )}
                 <ArrowUpRight size={22} aria-hidden="true" />
-              </a>
+              </RevealLink>
             );
           })}
         </div>
@@ -181,7 +191,7 @@ export default async function LangHomePage({ params }: Props) {
           <h2>{t.map.heading}</h2>
         </div>
         <div className="knowledge-grid">
-          <Link className="term-feature" href={lh("/glossary")}>
+          <RevealLink className="term-feature" href={lh("/glossary")}>
             <span className="editorial-eyebrow">{t.glossaryUI.termOfDay}</span>
             <h3 lang="ru">{today.title}</h3>
             <p lang="ru">{today.shortDefinition}</p>
@@ -189,7 +199,7 @@ export default async function LangHomePage({ params }: Props) {
               {t.nav.glossary} · {glossaryTerms.length}{" "}
               <ArrowRight size={18} aria-hidden="true" />
             </span>
-          </Link>
+          </RevealLink>
           <PsychologyMap
             heading={t.map.heading}
             description={t.map.description}
@@ -197,7 +207,7 @@ export default async function LangHomePage({ params }: Props) {
             locale={lang}
           />
         </div>
-        <Link href={lh("/roadmap")} className="route-feature">
+        <RevealLink href={lh("/roadmap")} className="route-feature">
           <div>
             <h3>
               {t.roadmapUI.heading} {t.roadmapUI.headingLine2}
@@ -210,7 +220,7 @@ export default async function LangHomePage({ params }: Props) {
             ))}
           </span>
           <ArrowUpRight aria-hidden="true" />
-        </Link>
+        </RevealLink>
       </section>
 
       <section className="journal-section">
@@ -225,7 +235,8 @@ export default async function LangHomePage({ params }: Props) {
           </div>
           <div className="journal-grid">
             {latest.map((post, index) => (
-              <Link
+              <RevealLink
+                index={index}
                 href={lh(`/posts/${post.id}`)}
                 className={`journal-card journal-card-${index}`}
                 key={post.id}
@@ -263,7 +274,7 @@ export default async function LangHomePage({ params }: Props) {
                   <span className="sr-only">{c.latestRead}</span>
                   <ArrowUpRight size={24} aria-hidden="true" />
                 </div>
-              </Link>
+              </RevealLink>
             ))}
           </div>
         </div>

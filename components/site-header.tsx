@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Send } from "lucide-react";
@@ -50,6 +51,7 @@ export function SiteHeader() {
     });
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    menu.inert = false;
     menu.querySelector("a")?.focus({ preventScroll: true });
 
     function onKey(event: KeyboardEvent) {
@@ -83,6 +85,7 @@ export function SiteHeader() {
       desktop.removeEventListener("change", closeMobileMenu);
       document.removeEventListener("keydown", onKey);
       window.removeEventListener("popstate", closeMobileMenu);
+      menu.inert = true;
       burger.focus({ preventScroll: true });
     };
   }, [isMobileMenuOpen, closeMobileMenu]);
@@ -131,12 +134,20 @@ export function SiteHeader() {
           >
             {NAV_ITEMS.slice(1).map((link) => (
               <Link
-                key={link.label}
+                key={link.href}
                 href={link.href}
                 aria-current={current(link.href)}
                 className="nav-link"
               >
                 {link.label}
+                {current(link.href) && (
+                  <motion.span
+                    aria-hidden="true"
+                    className="nav-indicator"
+                    layoutId="desktop-current"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                )}
               </Link>
             ))}
           </nav>
@@ -178,7 +189,7 @@ export function SiteHeader() {
             >
               <div className="relative size-5">
                 <Menu
-                  className={`absolute inset-0 size-5 transition-all duration-300 motion-reduce:transition-none ${
+                  className={`absolute inset-0 size-5 transition-all duration-200 motion-reduce:transition-none ${
                     isMobileMenuOpen
                       ? "opacity-0 rotate-90 scale-75"
                       : "opacity-100 rotate-0 scale-100"
@@ -186,7 +197,7 @@ export function SiteHeader() {
                   aria-hidden="true"
                 />
                 <X
-                  className={`absolute inset-0 size-5 transition-all duration-300 motion-reduce:transition-none ${
+                  className={`absolute inset-0 size-5 transition-all duration-200 motion-reduce:transition-none ${
                     isMobileMenuOpen
                       ? "opacity-100 rotate-0 scale-100"
                       : "opacity-0 -rotate-90 scale-75"
@@ -199,59 +210,67 @@ export function SiteHeader() {
         </div>
       </header>
 
-      {isMobileMenuOpen && (
-        <>
-          <div
-            className="site-mobile-overlay fixed inset-0 top-[72px] z-40 xl:hidden"
-            onClick={closeMobileMenu}
-            aria-hidden="true"
-          />
+      <AnimatePresence initial={false}>
+        {isMobileMenuOpen && (
+          <div key="drawer">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="site-mobile-overlay fixed inset-0 top-[72px] z-40 xl:hidden"
+              onClick={closeMobileMenu}
+              aria-hidden="true"
+            />
 
-          <div
-            id="mobile-menu"
-            ref={menuRef}
-            role="navigation"
-            aria-label={t.nav.menu}
-            className="site-mobile-menu fixed left-0 right-0 top-[72px] z-[999] max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain xl:hidden"
-          >
-            <div className="drawer-links">
-              {NAV_ITEMS.map((link) => (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  onClick={closeMobileMenu}
-                  aria-current={current(link.href)}
-                  className={`flex items-center px-4 min-h-[48px] text-sm font-bold rounded-[6px] transition-all duration-150 ${
-                    current(link.href)
-                      ? "bg-accent/20 text-foreground"
-                      : "text-muted-foreground hover:bg-accent/10 hover:text-foreground"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </div>
-            <div className="drawer-controls">
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center gap-2">
-                  <LanguageSwitcher compact onClose={closeMobileMenu} />
-                </div>
-                <ThemeSwitcher compact />
-                <a
-                  href="https://t.me/psy_msutf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={closeMobileMenu}
-                  className="flex items-center gap-2 px-4 min-h-[48px] text-sm font-bold text-bauhaus-ochre rounded-[6px] hover:bg-accent/10 transition-colors duration-150"
-                >
-                  <Send className="h-4 w-4" aria-hidden="true" />
-                  {t.nav.telegram}
-                </a>
+            <motion.div
+              initial={{ opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 16 }}
+              id="mobile-menu"
+              ref={menuRef}
+              role="navigation"
+              aria-label={t.nav.menu}
+              className="site-mobile-menu fixed left-0 right-0 top-[72px] z-[999] max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain xl:hidden"
+            >
+              <div className="drawer-links">
+                {NAV_ITEMS.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={closeMobileMenu}
+                    aria-current={current(link.href)}
+                    className={`flex items-center px-4 min-h-[48px] text-sm font-bold rounded-[6px] transition-all duration-150 ${
+                      current(link.href)
+                        ? "bg-accent/20 text-foreground"
+                        : "text-muted-foreground hover:bg-accent/10 hover:text-foreground"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
               </div>
-            </div>
+              <div className="drawer-controls">
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center gap-2">
+                    <LanguageSwitcher compact onClose={closeMobileMenu} />
+                  </div>
+                  <ThemeSwitcher compact />
+                  <a
+                    href="https://t.me/psy_msutf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={closeMobileMenu}
+                    className="flex items-center gap-2 px-4 min-h-[48px] text-sm font-bold text-bauhaus-ochre rounded-[6px] hover:bg-accent/10 transition-colors duration-150"
+                  >
+                    <Send className="h-4 w-4" aria-hidden="true" />
+                    {t.nav.telegram}
+                  </a>
+                </div>
+              </div>
+            </motion.div>
           </div>
-        </>
-      )}
+        )}
+      </AnimatePresence>
     </>
   );
 }

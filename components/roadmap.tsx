@@ -1,5 +1,6 @@
 "use client";
 
+import { DrawMark } from "@/components/draw-mark";
 import { SectionIntro } from "./section-intro";
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -142,6 +143,9 @@ export function Roadmap({ t, steps }: RoadmapProps) {
                     aria-pressed={isCompleted}
                     aria-label={`${t.mark} · ${item.title}`}
                   >
+                    <DrawMark className="absolute inset-0 size-full opacity-50">
+                      <circle cx="22" cy="22" r="19" />
+                    </DrawMark>
                     {isCompleted ? <Check className="w-4 h-4" /> : stepKey}
                   </button>
 

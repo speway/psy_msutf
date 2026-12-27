@@ -170,7 +170,7 @@
     serif;
   box-shadow: 0 5px 14px #15131b26;
 }
-.psi-seal::before,
+
 .psi-seal::after {
   content: "";
   position: absolute;

@@ -1,8 +1,9 @@
-import Link from "next/link";
+import { RevealLink } from "@/components/motion-shell";
 import type { LucideIcon } from "lucide-react";
 import { ArrowRight } from "lucide-react";
 
 interface InternalLinkCardProps {
+  index?: number;
   href: string;
   title: string;
   description: string;
@@ -11,6 +12,7 @@ interface InternalLinkCardProps {
 }
 
 export function InternalLinkCard({
+  index,
   href,
   title,
   description,
@@ -18,9 +20,10 @@ export function InternalLinkCard({
   icon: Icon,
 }: InternalLinkCardProps) {
   return (
-    <Link
+    <RevealLink
+      index={index}
       href={href}
-      className="internal-link-card group block no-underline hover:-translate-y-0.5 transition-all duration-300"
+      className="internal-link-card group block no-underline hover:-translate-y-0.5 duration-200"
     >
       <div className="flex items-start gap-4">
         {Icon && (
@@ -41,6 +44,6 @@ export function InternalLinkCard({
           </span>
         </div>
       </div>
-    </Link>
+    </RevealLink>
   );
 }

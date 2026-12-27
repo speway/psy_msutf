@@ -1,5 +1,6 @@
 "use client";
 
+import { DrawMark } from "@/components/draw-mark";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
@@ -30,7 +31,15 @@ export function InteractiveTimeline({ entries }: InteractiveTimelineProps) {
                   aria-expanded={open}
                   aria-controls={panel}
                 >
-                  <span className="timeline-year">{entry.year}</span>
+                  <span className="timeline-year relative">
+                    <DrawMark
+                      className="absolute top-full left-0 w-9 h-2"
+                      viewBox="0 0 36 8"
+                    >
+                      <path d="M0 4H35" />
+                    </DrawMark>
+                    {entry.year}
+                  </span>
                   <span>{entry.title}</span>
                   <ChevronDown size={18} aria-hidden="true" />
                 </button>
