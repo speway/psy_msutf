@@ -796,3 +796,230 @@ main .editorial-text-link:hover {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Citation Builder (GOST / APA 7) & Article Focus Reading Bar */
+.citation-section {
+  padding-block: 24px 48px;
+}
+.citation-card {
+  padding: clamp(20px, 3vw, 34px);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--gold);
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.citation-card h2 {
+  font-size: clamp(1.5rem, 2.8vw, 2.3rem);
+  margin: 0;
+}
+.citation-lead {
+  max-width: 64ch;
+  color: var(--muted-foreground);
+  line-height: 1.55;
+}
+.citation-presets,
+.citation-kinds,
+.citation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+}
+.citation-chip,
+.citation-kinds button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+.citation-chip:hover,
+.citation-kinds button:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.citation-kinds button[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+.citation-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.citation-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.citation-form-grid label.citation-wide {
+  grid-column: 1 / -1;
+}
+.citation-form-grid input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--input);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.92rem;
+}
+.citation-outputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.citation-box {
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  background: var(--background);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.citation-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.citation-box-head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.citation-box p {
+  font-family: var(--font-reading);
+  font-size: 0.96rem;
+  line-height: 1.55;
+}
+.citation-box small {
+  font-family: var(--font-index);
+  font-size: 0.78rem;
+  color: var(--muted-foreground);
+}
+.citation-saved-list {
+  list-style: decimal;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.citation-saved-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--background);
+  border: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+.citation-saved-list button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted-foreground);
+}
+.citation-status:empty {
+  display: none;
+}
+.reading-progress-rail {
+  position: fixed;
+  top: var(--header-height);
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 48;
+  background: transparent;
+  pointer-events: none;
+}
+.reading-progress-rail span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--gold));
+  transition: width 0.12s linear;
+}
+.focus-timer-bar {
+  max-width: 720px;
+  margin: 14px auto 0;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.focus-timer-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+.focus-timer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.focus-timer-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.84rem;
+  font-weight: 550;
+}
+.focus-timer-controls button[aria-pressed="true"],
+.focus-timer-controls .focus-timer-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+@media (max-width: 760px) {
+  .citation-form-grid,
+  .citation-outputs {
+    grid-template-columns: 100%;
+  }
+}

@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { normalizePost, normalizePosts } from "@/lib/normalize";
 import type { NormalizedPost } from "@/lib/normalize";
 import { ReadingTools } from "@/components/reading-tools";
+import { ReadingFocusBar } from "@/components/reading-focus-bar";
 import { BauhausCover } from "@/components/bauhaus-cover";
 
 import { getPostRubric } from "@/lib/rubric";
@@ -86,6 +87,7 @@ export default async function LangPostPage({ params, searchParams }: Props) {
 
   return (
     <div className="relative animate-in fade-in duration-300">
+      <ReadingFocusBar />
       <article className="reading-article mx-auto px-5 pt-4 pb-8 md:pt-8 md:pb-12">
         <Link
           href={lh("/publications") + context}
