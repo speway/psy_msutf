@@ -217,20 +217,22 @@ export function SiteHeader() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="site-mobile-overlay fixed inset-0 top-[72px] z-40 xl:hidden"
+              transition={{ duration: 0.18 }}
+              className="site-mobile-overlay fixed inset-0 top-[72px] z-[990] xl:hidden"
               onClick={closeMobileMenu}
               aria-hidden="true"
             />
 
             <motion.div
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 16 }}
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
               id="mobile-menu"
               ref={menuRef}
               role="navigation"
               aria-label={t.nav.menu}
-              className="site-mobile-menu fixed left-0 right-0 top-[72px] z-[999] max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain xl:hidden"
+              className="site-mobile-menu fixed right-0 top-[72px] bottom-0 z-[999] overflow-y-auto overscroll-contain xl:hidden"
             >
               <div className="drawer-links">
                 {NAV_ITEMS.map((link) => (
