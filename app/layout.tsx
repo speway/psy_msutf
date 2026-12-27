@@ -44,8 +44,8 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: "/favicon.svg?v=4",
-    apple: "/apple-touch-icon.svg?v=4",
+    icon: "/favicon.svg?v=5",
+    apple: "/apple-touch-icon.svg?v=5",
   },
   manifest: "/manifest.json",
 };
