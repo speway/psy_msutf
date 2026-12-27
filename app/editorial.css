@@ -5,6 +5,7 @@
   gap: 6%;
   align-items: center;
   padding-block: clamp(36px, 3.3vw, 54px) clamp(48px, 4vw, 68px);
+  overflow-x: clip;
 }
 .editorial-hero-copy {
   min-width: 0;
@@ -128,14 +129,14 @@
 .editorial-hero-art {
   position: relative;
   isolation: isolate;
-  margin-inline: 4% 6%;
+  margin-inline: 2% 4%;
   padding: 10px;
   border: 1px solid var(--primary);
 }
 .editorial-hero-art::before {
   content: "";
   position: absolute;
-  inset: 6% -5% -4% 8%;
+  inset: 6% -3% -4% 6%;
   z-index: -1;
   background: repeating-linear-gradient(
     135deg,
@@ -156,9 +157,9 @@
 }
 .psi-seal {
   position: absolute;
-  right: -8%;
-  top: 7%;
-  width: 21%;
+  right: -2%;
+  top: 6%;
+  width: 20%;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -186,9 +187,9 @@
 .editorial-hero-art figcaption {
   position: absolute;
   bottom: 5%;
-  right: -8%;
+  right: -2%;
   width: max-content;
-  max-width: 96%;
+  max-width: 92%;
   display: grid;
   gap: 3px 16px;
   grid-template-columns: auto 1fr;

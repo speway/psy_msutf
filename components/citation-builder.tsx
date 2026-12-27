@@ -138,10 +138,13 @@ function subscribeBibliography(cb: () => void) {
   const onStorage = (e: StorageEvent) => {
     if (e.key === STORAGE_KEY) cb();
   };
+  const onSync = () => cb();
   window.addEventListener("storage", onStorage);
+  window.addEventListener("psy-msutf-bib-sync", onSync);
   return () => {
     listeners.delete(cb);
     window.removeEventListener("storage", onStorage);
+    window.removeEventListener("psy-msutf-bib-sync", onSync);
   };
 }
 

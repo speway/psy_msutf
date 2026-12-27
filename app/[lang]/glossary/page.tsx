@@ -3,6 +3,7 @@ import { SectionIntro } from "@/components/section-intro";
 import type { Metadata } from "next";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
 import { GlossaryClient } from "@/components/glossary-client";
+import { GlossaryFlashcards } from "@/components/glossary-flashcards";
 import { InternalLinkCard } from "@/components/internal-link-card";
 import { SiteNotice } from "@/components/site-notice";
 import { getTranslations, localizeHref } from "@/lib/i18n";
@@ -58,6 +59,7 @@ export default async function LangGlossaryPage({ params, searchParams }: Props) 
         className="container mx-auto px-4 py-8 md:py-12"
         direction="up"
       >
+        <GlossaryFlashcards />
         <GlossaryClient key={initialTerm} initialTerm={initialTerm}
           t={t.glossaryUI}
           termOfDay={

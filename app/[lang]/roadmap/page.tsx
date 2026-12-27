@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Roadmap } from "@/components/roadmap";
 import { CitationBuilder } from "@/components/citation-builder";
+import { MethodologyNavigator } from "@/components/methodology-navigator";
 import { InternalLinkCard } from "@/components/internal-link-card";
 import { getTranslations, localizeHref } from "@/lib/i18n";
 import { roadmapStepsEn } from "@/data/roadmap-en";
@@ -53,6 +54,7 @@ export default async function LangRoadmapPage({ params }: Props) {
     <>
       <Roadmap t={t.roadmapUI} steps={steps} />
       <CitationBuilder lang={lang} />
+      <MethodologyNavigator />
       <section className="container mx-auto px-4 py-12 md:py-16 border-t border-border">
         <div className="max-w-3xl mx-auto">
           <h2 className="text-xl sm:text-2xl font-bold uppercase tracking-wider text-center mb-8 text-bauhaus-blue">

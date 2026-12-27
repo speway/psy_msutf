@@ -184,15 +184,15 @@ export function Roadmap({ t, steps }: RoadmapProps) {
                                 )}
                         </div>
                         <h2
-                          className={`text-base font-semibold tracking-wide transition-colors duration-300 ${
+                          className={`text-base sm:text-lg font-semibold tracking-wide transition-colors duration-300 ${
                             isCompleted
-                              ? "text-muted-foreground line-through"
+                              ? "text-foreground/85"
                               : "text-foreground"
                           }`}
                         >
                           {item.title}
                         </h2>
-                        <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+                        <p className="text-sm sm:text-[0.95rem] text-muted-foreground mt-1.5 leading-relaxed max-w-[66ch]">
                           {item.description}
                         </p>
                       </div>

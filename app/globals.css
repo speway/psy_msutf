@@ -126,11 +126,21 @@
   html {
     scroll-padding-top: calc(var(--header-height) + 16px);
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scrollbar-gutter: stable;
   }
   body {
     font-family: var(--font-interface);
     color: var(--foreground);
     background: var(--background);
+    overflow-x: clip;
+    overflow-wrap: break-word;
+    line-height: 1.62;
+  }
+  :where(button, a, select, summary, label) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
   :where(button, select, summary) {
     cursor: pointer;
