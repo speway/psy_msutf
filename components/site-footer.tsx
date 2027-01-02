@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { getTranslations, useLangFromPath } from "@/lib/i18n";
 import { ArrowUpRight } from "lucide-react";
+import { CurrentYear } from "@/components/current-year";
 
 interface SiteFooterProps {
   lang?: string;
@@ -29,7 +30,9 @@ export function SiteFooter({ lang }: SiteFooterProps) {
             <h2>{t.appName}</h2>
             <p>{t.footer.description}</p>
           </div>
-          <span className="footer-edition">TF MSU / 2026</span>
+          <span className="footer-edition">
+            TF MSU / <CurrentYear />
+          </span>
         </div>
 
         <div className="footer-grid">
@@ -118,7 +121,9 @@ export function SiteFooter({ lang }: SiteFooterProps) {
         </div>
 
         <div className="footer-bottom">
-          <span>{t.footer.copyright}</span>
+          <span>
+            {t.footer.copyright} <CurrentYear />
+          </span>
           <span>
             {t.footer.by}{" "}
             <a

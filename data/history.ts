@@ -1,5 +1,6 @@
 export interface KeyDate {
   year: string;
+  isCurrent?: boolean;
   title: string;
   description: string;
   source: "static";
@@ -50,7 +51,8 @@ export const historyPage: HistoryPage = {
       source: "static",
     },
     {
-      year: "2026",
+      year: "current",
+      isCurrent: true,
       title: "Сегодня",
       description:
         "Студенты и преподаватели продолжают исследовательскую работу — психологическое направление развивается в традициях Московского университета.",

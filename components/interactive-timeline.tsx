@@ -4,6 +4,7 @@ import { DrawMark } from "@/components/draw-mark";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
+import { CurrentYear } from "@/components/current-year";
 import type { AcademicTimelineEntry } from "@/data";
 
 interface InteractiveTimelineProps {
@@ -38,7 +39,7 @@ export function InteractiveTimeline({ entries }: InteractiveTimelineProps) {
                     >
                       <path d="M0 4H35" />
                     </DrawMark>
-                    {entry.year}
+                    {entry.isCurrent ? <CurrentYear /> : entry.year}
                   </span>
                   <span>{entry.title}</span>
                   <ChevronDown size={18} aria-hidden="true" />

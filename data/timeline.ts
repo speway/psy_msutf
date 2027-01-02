@@ -8,6 +8,7 @@ export interface ScienceRoadmapStep {
 
 export interface AcademicTimelineEntry {
   year: string;
+  isCurrent?: boolean;
   title: string;
   description: string;
   source: "static";
@@ -109,7 +110,8 @@ export const academicTimeline: AcademicTimelineEntry[] = [
     source: "static",
   },
   {
-    year: "2026",
+    year: "current",
+    isCurrent: true,
     title: "Кафедра сегодня",
     description:
       "Кафедра продолжает развитие в традициях Московского университета, ведётся научная работа и поддерживается международное сотрудничество.",

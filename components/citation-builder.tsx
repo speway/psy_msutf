@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { BookMarked, Check, Copy, Plus, Trash2 } from "lucide-react";
+import { useCurrentYear, useTodayDateRu } from "@/components/current-year";
 
 type SourceKind = "book" | "article" | "web" | "thesis";
 
@@ -94,10 +95,14 @@ const PRESETS: { label: string; data: CitationDraft }[] = [
   },
 ];
 
-function formatCitations(d: CitationDraft) {
+function formatCitations(
+  d: CitationDraft,
+  fallbackYear: string,
+  accessDate: string
+) {
   const author = d.author.trim() || "Автор";
   const initials = d.initials.trim() || "И. О.";
-  const year = d.year.trim() || "2026";
+  const year = d.year.trim() || fallbackYear;
   const title = d.title.trim() || "Название работы";
   const city = d.city.trim() || "Москва";
   const publisher = d.publisher.trim() || "Издательство";
@@ -116,7 +121,7 @@ function formatCitations(d: CitationDraft) {
     gost = `${author}, ${initials} ${title} / ${initials} ${author} // ${journal}. — ${year}. — Т. ${volume}. — С. ${pages}.${url ? " — URL: " + url : ""}`;
     apa = `${author}, ${initials} (${year}). ${title}. ${journal}, ${volume}, ${pages}.${url ? " " + url : ""}`;
   } else if (d.kind === "web") {
-    gost = `${author}, ${initials} ${title} : электронный ресурс / ${initials} ${author}. — ${year}. — URL: ${url || "https://example.org"} (дата обращения: 27.12.2026).`;
+    gost = `${author}, ${initials} ${title} : электронный ресурс / ${initials} ${author}. — ${year}. — URL: ${url || "https://example.org"} (дата обращения: ${accessDate}).`;
     apa = `${author}, ${initials} (${year}). ${title}. ${url || "https://example.org"}`;
   } else {
     gost = `${author}, ${initials} ${title} : дис. ... канд. психол. наук / ${initials} ${author}. — ${city}, ${year}. — ${pages} с.`;
@@ -187,7 +192,13 @@ export function CitationBuilder({ lang = "ru" }: { lang?: string }) {
     listeners.forEach((fn) => fn());
   }
 
-  const formatted = useMemo(() => formatCitations(draft), [draft]);
+  const currentYear = useCurrentYear();
+  const todayRu = useTodayDateRu();
+
+  const formatted = useMemo(
+    () => formatCitations(draft, String(currentYear), todayRu),
+    [draft, currentYear, todayRu]
+  );
 
   async function copyText(key: string, value: string, message: string) {
     try {
@@ -402,8 +413,8 @@ export function CitationBuilder({ lang = "ru" }: { lang?: string }) {
                 {copied === "gost" ? "Скопировано" : "Копировать"}
               </button>
             </div>
-            <p>{formatted.gost}</p>
-            <small>В тексте: {formatted.inTextGost}</small>
+            <p suppressHydrationWarning>{formatted.gost}</p>
+            <small suppressHydrationWarning>В тексте: {formatted.inTextGost}</small>
           </div>
 
           <div className="citation-box">
@@ -419,8 +430,8 @@ export function CitationBuilder({ lang = "ru" }: { lang?: string }) {
                 {copied === "apa" ? "Скопировано" : "Копировать"}
               </button>
             </div>
-            <p>{formatted.apa}</p>
-            <small>In-text: {formatted.inTextApa}</small>
+            <p suppressHydrationWarning>{formatted.apa}</p>
+            <small suppressHydrationWarning>In-text: {formatted.inTextApa}</small>
           </div>
         </div>
 

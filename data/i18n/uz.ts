@@ -80,7 +80,7 @@ export const uz: SiteTranslation = {
       { label: "Arxiv", href: "/uz/archive" },
       { label: "Aloqa", href: "/uz/contacts" },
     ],
-    copyright: "© 2026",
+    copyright: "©",
     by: "by",
     address: "100060, Toshkent, Amir Temur ko'chasi, 22",
     telegram: "@psy_msutf",

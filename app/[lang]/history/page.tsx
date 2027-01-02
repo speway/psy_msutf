@@ -2,6 +2,7 @@ import { SectionIntro } from "@/components/section-intro";
 import type { Metadata } from "next";
 import { MapPin } from "lucide-react";
 import { AnimateOnScroll } from "@/components/animate-on-scroll";
+import { CurrentYear } from "@/components/current-year";
 import { InternalLinkCard } from "@/components/internal-link-card";
 import { historyPage } from "@/data";
 import { getTranslations, localizeHref } from "@/lib/i18n";
@@ -140,7 +141,7 @@ export default async function LangHistoryPage({ params }: Props) {
                           backgroundColor: "var(--card)",
                         }}
                       >
-                        {item.year}
+                        {item.isCurrent ? <CurrentYear /> : item.year}
                       </span>
                       {index < keyDates.length - 1 && (
                         <div

@@ -82,7 +82,7 @@ export const ru: SiteTranslation = {
       { label: "Архив", href: "/ru/archive" },
       { label: "Контакты", href: "/ru/contacts" },
     ],
-    copyright: "© 2026",
+    copyright: "©",
     by: "by",
     address: "100060, г. Ташкент, ул. Амира Темура, 22",
     telegram: "@psy_msutf",

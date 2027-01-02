@@ -80,7 +80,7 @@ export const en: SiteTranslation = {
       { label: "Archive", href: "/en/archive" },
       { label: "Contacts", href: "/en/contacts" },
     ],
-    copyright: "© 2026",
+    copyright: "©",
     by: "by",
     address: "100060, Tashkent, Amir Temur Street, 22",
     telegram: "@psy_msutf",

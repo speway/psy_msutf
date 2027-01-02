@@ -1076,6 +1076,7 @@ export function checkNoRoom220(): SiteCheck {
 }
 
 export function checkNo2025Default(): SiteCheck {
+  const currentYear = new Date().getFullYear();
   const tsxFiles = [
     ...globFiles(appDir, /\.tsx$/),
     ...globFiles(componentsDir, /\.tsx$/),
@@ -1083,34 +1084,40 @@ export function checkNo2025Default(): SiteCheck {
     ...globFiles(libDir, /\.ts$/),
   ];
 
-  const filesWith2025Default: string[] = [];
+  const staleFiles: string[] = [];
+  const copyrightYearRe = /©\s*(20\d{2})/g;
   for (const file of tsxFiles) {
+    const relative = path.relative(process.cwd(), file);
+    if (relative.replace(/\\/g, "/") === "lib/check-site-health.ts") continue;
     const content = readFileSafe(file);
+    let hasStaleCopyright = false;
+    for (const match of content.matchAll(copyrightYearRe)) {
+      if (Number(match[1]) < currentYear) {
+        hasStaleCopyright = true;
+        break;
+      }
+    }
     if (
-      content.includes("© 2025") ||
+      hasStaleCopyright ||
       content.includes("2025 года") ||
-      content.includes("2025 год") ||
-      content.includes('"2025"') ||
-      content.includes("'2025'")
+      content.includes("2025 год")
     ) {
-      const relative = path.relative(process.cwd(), file);
-      filesWith2025Default.push(relative);
+      staleFiles.push(relative);
     }
   }
 
-  if (filesWith2025Default.length === 0) {
+  if (staleFiles.length === 0) {
     return {
-      name: "Нет '2025' как дефолтного",
+      name: "Актуальный динамический год",
       status: "pass",
-      details:
-        "2025 не используется как дефолтный год (копирайт, тексты). Актуальный: 2026",
+      details: `Устаревшие зашитые годы копирайта не найдены. Актуальный год: ${currentYear}`,
     };
   }
 
   return {
-    name: "Нет '2025' как дефолтного",
+    name: "Актуальный динамический год",
     status: "fail",
-    details: `Найдено в ${filesWith2025Default.length} файлах: ${filesWith2025Default.join(", ")}`,
+    details: `Найдено в ${staleFiles.length} файлах: ${staleFiles.join(", ")}`,
   };
 }
 
